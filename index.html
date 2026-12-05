@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>URANAI 占いノート</title>
+<meta name="theme-color" content="#FAEFF4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="URANAI">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@700;900&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<style>
+/* VOICE: やさしいノート、でも中身は本格的な占術レポート
+   IDEA: 手帳に貼る「占いカード」— 貼り付けた分析文が、図と表とまとめのついたカードになる
+   PICTURE: 太い紺の線で縁どったまとめカード、棒グラフ、評価バッジ、色付きの番号
+   COLOUR/TYPE: 淡ピンク地・紺の線・水色/ピンク/クリーム/ミント / Lato + Zen Kaku Gothic New
+   LAYOUT: スマホ幅の1カラム、PCでは中央に最大600px */
+:root{color-scheme:light;--bg:#FAEFF4;--ink:#2E3354;--mute:#6E7089;--line:#F3E6EC;--teal:#8FCBD3;--pink:#F6D3E0;--rose:#E68AAE;--cream:#FFF2C2;--mint:#D6EFE6;--blue:#9DB4E8;--orange:#EE9A4D}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 'Lato','Zen Kaku Gothic New',system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.topbar{position:sticky;top:0;z-index:30;background:rgba(250,239,244,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:2px solid var(--ink);padding:max(8px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left));cursor:pointer}
+.topbar>div{max-width:600px;margin:0 auto;display:flex;align-items:center;gap:10px;min-height:46px}
+.topbar .bt{flex:1;min-width:0}
+.topbar .bt b{display:block;font-size:17px;font-weight:900;letter-spacing:.16em;line-height:1.2}
+.topbar .bt small{display:block;font-size:12px;font-weight:700;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .ib{width:42px;height:42px;border-radius:12px}
+.topbar .eb{height:42px;padding:0 12px;border:2.5px solid var(--ink);border-radius:12px;background:var(--ink);color:#fff;font-size:13px;font-weight:900;cursor:pointer;flex:none}
+.topbar .mini{width:38px;height:38px;border-radius:11px;background:var(--pink);display:grid;place-items:center;flex:none}
+#place::-webkit-calendar-picker-indicator,#place::-webkit-list-button,#nm_place::-webkit-calendar-picker-indicator{display:none!important;opacity:0;-webkit-appearance:none}
+.wrap{max-width:600px;margin:0 auto;padding:16px 18px 64px;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;align-items:center;gap:12px}
+.logo{width:56px;height:56px;border-radius:16px;background:var(--pink);display:grid;place-items:center;flex:none}
+.brand h1{margin:0;font-size:22px;font-weight:900;letter-spacing:.18em;line-height:1.1}
+.brand p{margin:2px 0 0;font-size:13px;font-weight:700;color:var(--mute)}
+.ib{width:46px;height:46px;border:2.5px solid var(--ink);border-radius:14px;background:#fff;display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
+.lbl{margin:6px 0 0;font-size:12px;font-weight:900;letter-spacing:.16em;color:var(--mute)}
+.lbl span{letter-spacing:0;font-weight:700}
+.btn{white-space:nowrap;height:48px;border:2.5px solid var(--ink);border-radius:16px;background:#fff;font-size:14px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;padding:0 14px}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.soft{background:var(--cream)}
+.btn.ghost{border-style:dashed;background:transparent}
+.btn:disabled{opacity:.5;cursor:default}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:38px;padding:0 12px;border-radius:12px;border:2.5px solid transparent;background:rgba(255,255,255,.6);font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{background:#fff;border-color:var(--ink)}
+[data-mem][aria-pressed=true]{background:var(--cream)}
+[data-mem][aria-pressed=true]::after{content:'✓';font-weight:900;margin-left:2px}
+.toc a{font-size:12px;font-weight:700;color:var(--ink);background:#fff;border-radius:10px;padding:7px 11px;text-decoration:none}
+.av{width:42px;height:42px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-weight:900;font-size:15px;flex:none}
+.note-s{font-size:12px;font-weight:700;color:var(--mute);line-height:1.6;margin:0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--mint);border:2px solid var(--ink);border-radius:14px;padding:10px 16px;font-size:14px;font-weight:700;z-index:50;max-width:90vw}
+.hide{display:none!important}
+</style>
+<span id="topAnchor" aria-hidden="true"></span>
+<header class="topbar" id="bar" title="タップで一番上へ"></header>
+<div class="wrap" id="app">
+
+  <main id="view"><p class="note-s">読み込み中…</p></main>
+</div>
+
+<style>
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:12px 14px;border:2.5px solid transparent;cursor:pointer;text-align:left;width:100%}
+.item:hover{border-color:var(--ink)}
+.item.picked{border-color:var(--ink);background:var(--cream)}
+.item .cb{width:26px;height:26px;border:2.5px solid var(--ink);border-radius:8px;display:grid;place-items:center;font-weight:900;flex:none;background:#fff}
+.rels{display:flex;flex-direction:column;gap:6px}
+.rl{display:grid;grid-template-columns:auto 1fr 1.3fr;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--ink)}
+.rl input{height:42px;border:2px solid var(--ink);border-radius:12px;padding:0 10px;font-size:16px;font-weight:700;width:100%}
+.libh{display:flex;align-items:center;gap:8px;margin-top:6px}
+.selbar{position:sticky;bottom:0;background:var(--bg);padding:10px 0 max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px;border-top:2px solid var(--ink)}
+.btn.warn{background:#A3304F;border-color:#A3304F;color:#fff}
+.form .row2{align-items:end}
+.f{display:block!important;line-height:1.5}
+.f>input,.f>select,.f>textarea,.f>.sw,.f>.chips,.f>.rels{display:flex;margin-top:5px;width:100%}
+.f>input,.f>select,.f>textarea{display:block}
+.f small{margin-left:4px}
+.item b{display:block;font-size:15px;font-weight:700}
+.item small{font-size:12px;font-weight:700;color:var(--mute);display:block;line-height:1.5}
+.kind{font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;flex:none}
+.empty{background:#fff;border:2.5px dashed var(--ink);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.step{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.num{width:26px;height:26px;border-radius:8px;border:2px solid var(--ink);display:grid;place-items:center;font-size:13px;font-weight:900;flex:none}
+.form{display:flex;flex-direction:column;gap:12px}
+.f{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--mute)}
+.f input,.f textarea{border:2px solid var(--ink);border-radius:12px;background:#fff;padding:10px 12px;font-size:16px;font-weight:700;color:var(--ink)}
+.f input{height:46px}
+.f textarea{font-weight:500;line-height:1.6;resize:vertical;min-height:260px;font-size:15px}
+.sw{display:flex;gap:8px}
+.sw button{width:40px;height:40px;border-radius:50%;border:2px solid var(--ink);cursor:pointer}
+.sw button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.panel{background:#fff;border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.err{color:#A3304F;font-size:13px;font-weight:700;margin:0}
+</style>
+
+<style>
+.doc{display:flex;flex-direction:column;gap:14px}
+.hero{background:#fff;border:2.5px solid var(--ink);border-radius:24px;padding:18px;display:flex;gap:14px;align-items:center}
+.hero h2{margin:2px 0 0;font-size:23px;line-height:1.4;font-weight:700;text-wrap:balance}
+.grp{display:flex;align-items:center;gap:10px;padding:18px 2px 0}
+.grp .gn{min-width:34px;height:34px;padding:0 8px;border-radius:11px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:900;flex:none}
+.grp h3{margin:0;font-size:19px;font-weight:900;line-height:1.35;flex:1}
+.part{background:var(--ink);color:#fff;border-radius:20px;padding:14px 18px;margin-top:14px}
+.part small{display:block;font-size:12px;font-weight:900;letter-spacing:.16em;color:var(--cream)}
+.part h3{margin:2px 0 0;font-size:19px;font-weight:700;line-height:1.4}
+.card{background:#fff;border-radius:22px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.card.key{border:2.5px solid var(--ink)}
+.card.imp{position:relative}.card.imp>.cp{position:absolute;top:12px;right:12px}.card.imp>.cp+*{padding-right:42px}
+.ch{display:flex;align-items:center;gap:8px}
+.dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);flex:none}
+.ch h4{margin:0;flex:1;font-size:16.5px;font-weight:700;line-height:1.45}
+.tag{font-size:11px;font-weight:700;background:var(--pink);color:#7A2F4E;padding:3px 8px;border-radius:6px;flex:none;white-space:nowrap}
+.cp{width:34px;height:34px;border:2px solid var(--ink);border-radius:10px;background:#fff;display:grid;place-items:center;cursor:pointer;padding:0;flex:none}
+.card p{margin:0;font-size:14.5px;line-height:1.75}
+.card h5{margin:6px 0 -2px;font-size:14px;font-weight:900;display:flex;align-items:center;gap:7px}
+.card h5::before{content:"";width:6px;height:16px;border-radius:3px;background:var(--rose);flex:none}
+.card ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.card li{font-size:14.5px;line-height:1.7}
+.card li::marker{color:var(--rose)}
+.card li.d1{margin-left:16px;font-size:13.5px;list-style:circle}
+.ol{display:flex;flex-direction:column;gap:8px}
+.oi{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border-radius:14px;padding:10px 12px}
+.oi .num{margin-top:1px}
+.oi b.t{display:block;font-size:14px;line-height:1.55}
+.oi span.b{display:block;font-size:13.5px;line-height:1.65}
+.oi ul{margin-top:4px}
+.oi li{font-size:13.5px}
+.arrow{background:var(--cream);border-radius:14px;padding:10px 13px;font-size:14px!important;font-weight:700;line-height:1.65!important;display:flex;gap:8px}
+.arrow::before{content:"→";font-weight:900}
+.quote{border:2px solid var(--ink);border-radius:14px;padding:11px 13px;font-size:14px!important;font-weight:700;background:var(--mint);line-height:1.7!important}
+.small{font-size:12.5px!important;color:var(--mute);font-weight:700;line-height:1.6!important}
+.kv{display:flex;flex-direction:column}
+.kv>div{display:grid;grid-template-columns:minmax(76px,34%) minmax(0,1fr);gap:12px;border-top:1.5px solid var(--line);padding:9px 0;font-size:14px;line-height:1.6}
+.kv>div:first-child{border-top:0}
+.kv .k{font-weight:900}
+.kv .v small{display:block;color:var(--mute);font-weight:700;font-size:12.5px}
+.kvh{display:grid;grid-template-columns:minmax(76px,34%) minmax(0,1fr);gap:12px;font-size:11.5px;font-weight:900;color:var(--mute);letter-spacing:.04em;padding-bottom:2px}
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar .bl{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;font-weight:700}
+.bar .bl b{font-size:15px;font-weight:900}
+.bar .tr{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin-top:3px}
+.bar .tr i{display:block;height:100%;border-radius:7px;border-right:2px solid var(--ink)}
+.bar small{display:block;font-size:12.5px;color:var(--mute);font-weight:700;margin-top:2px;line-height:1.5}
+.mrows{display:flex;flex-direction:column}
+.mr{display:flex;gap:11px;align-items:flex-start;border-top:1.5px solid var(--line);padding:10px 0;font-size:14px;line-height:1.6}
+.mr:first-child{border-top:0}
+.mr .k{display:block;font-size:12px;color:var(--mute);font-weight:900}
+.mr .m1{display:block;font-weight:700}
+.mr .m2{display:block;font-size:13.5px}
+.mk{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;border:2px solid var(--ink);font-weight:900;font-size:13px;flex:none}
+.rows{display:flex;flex-direction:column;gap:8px}
+.rw{background:var(--bg);border-radius:14px;padding:10px 12px}
+.rw>b{display:block;font-size:14px;margin-bottom:4px}
+.rw>div{display:grid;grid-template-columns:minmax(52px,auto) minmax(0,1fr);gap:8px;font-size:13.5px;line-height:1.6;padding:2px 0}
+.rw>div i{font-style:normal;font-weight:900;color:var(--mute);font-size:12.5px}
+.grid{display:grid;gap:0;font-size:13.5px;text-align:center}
+.grid>span{padding:8px 4px;border-top:1.5px solid var(--line)}
+.grid>span.h{font-weight:900;color:var(--mute);font-size:12px;border-top:0}
+.grid>span.l{text-align:left;font-weight:900}
+.grid>span.hi{font-weight:900}
+.hsub{margin:6px 0 0;font-size:14px;font-weight:700;color:var(--mute);line-height:1.6}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
+.tiles.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tiles.one{grid-template-columns:1fr}
+.tile{border:2px solid var(--ink);border-radius:16px;padding:11px 12px;display:flex;flex-direction:column;gap:3px;text-align:center;align-items:center}
+.tile .tl{font-size:12px;font-weight:900;color:var(--mute);line-height:1.45}
+.tiles.one .tile .tl{color:var(--cream);letter-spacing:.12em}
+.tile .tb{font-size:30px;font-weight:900;line-height:1.15}
+.tile .tb.long{font-size:18px;line-height:1.4}
+.tiles.one .tile .tb.long{font-size:21px}
+.tile .tn{font-size:14.5px;font-weight:900;line-height:1.45}
+.tile .tc{font-size:12.5px;font-weight:700;color:var(--mute);line-height:1.55}
+.tiles.one .tile .tc{color:#E9E3F0}
+.tiles.steps{grid-template-columns:1fr}
+.tiles.steps .tile{flex-direction:row;flex-wrap:wrap;text-align:left;justify-content:flex-start;column-gap:10px}
+.tiles.steps .tile .tn{flex:1}
+.tiles.steps .tile .tc{width:100%}
+.mem{display:flex;gap:8px;flex-wrap:wrap}
+.mem>span{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;background:#fff;border-radius:12px;padding:4px 10px 4px 4px;line-height:1.35}
+.mem>span>.av{flex:none}
+.prog{display:flex;gap:6px}.prog i{flex:1;height:10px;border-radius:5px;background:var(--line);border:1.5px solid var(--ink)}.prog i.done{background:var(--teal)}.prog i.now{background:var(--cream)}
+.mem .av{width:30px;height:30px;font-size:12px}
+</style>
+
+<style>
+.sheet{position:fixed;inset:0;background:rgba(46,51,84,.45);display:flex;align-items:flex-end;justify-content:center;z-index:40}
+.sheet>div{background:var(--bg);border-top:2.5px solid var(--ink);border-radius:28px 28px 0 0;width:100%;max-width:600px;padding:16px 20px 28px;display:flex;flex-direction:column;gap:12px;max-height:92vh;overflow:auto}
+.fmt{display:flex;align-items:center;gap:12px;min-height:62px;padding:8px 14px;border-radius:16px;border:2.5px solid transparent;background:rgba(255,255,255,.6);cursor:pointer;width:100%;text-align:left}
+.fmt[aria-pressed=true]{background:#fff;border-color:var(--ink)}
+.fmt .ext{width:38px;height:38px;border-radius:12px;border:2px solid var(--ink);display:grid;place-items:center;font-size:11px;font-weight:900;flex:none}
+.fmt b{display:block;font-size:15px;font-weight:900}
+.fmt small{font-size:12px;font-weight:700;color:var(--mute)}
+#shot{position:fixed;left:-9999px;top:0;width:600px;background:var(--bg);padding:28px 24px;display:flex;flex-direction:column;gap:14px}
+</style>
+<style>
+.btn.big{height:56px;font-size:16px;width:100%}
+.f small{font-weight:600;color:var(--mute)}
+.f select{border:2px solid var(--ink);border-radius:12px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5 7 7l5.5-5.5' fill='none' stroke='%232E3354' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center;padding:10px 36px 10px 12px;font-size:16px;font-weight:700;color:var(--ink);height:46px;-webkit-appearance:none;appearance:none;width:100%}
+.f input[type=date],.f input[type=time]{-webkit-appearance:none;appearance:none;width:100%;text-align:left}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:#fff;border-radius:16px;padding:4px;gap:4px}
+.tabs button{height:44px;border:0;border-radius:12px;background:transparent;font-size:14px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.tabs button[aria-selected=true]{background:var(--ink);color:#fff}
+.tabs .new{font-style:normal;font-size:11px;background:var(--rose);color:#fff;border-radius:6px;padding:1px 6px}
+.tiles.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tiles.four .tile{padding:10px 4px}
+.tiles.four .tile .tb{font-size:26px;line-height:1.2}
+.tiles.four .tile .tn{font-size:13px}
+.tiles.four .tile .tc{font-size:11.5px}
+.tiles.solo:not(.one) .tile{padding:14px}
+.tiles.solo:not(.one) .tile .tb{font-size:40px}
+.stack{display:flex;flex-direction:column;gap:10px}
+.stack .sh{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;margin-bottom:3px}
+.stack .sh b{font-size:14.5px;font-weight:900}.stack .sh span{color:var(--mute);font-weight:700}
+.stack .sb{display:flex;gap:3px;height:30px;border-radius:10px;overflow:hidden;border:2px solid var(--ink)}
+.stack .sb i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12.5px;font-weight:900;color:var(--ink);min-width:3px}
+.lg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12.5px;font-weight:700;color:var(--mute)}
+.lg span{display:flex;align-items:center;gap:5px}.lg i{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--ink);display:inline-block}
+.cells{display:grid;gap:4px;align-items:stretch}
+.cells .chh{font-size:11.5px;font-weight:900;color:var(--mute);text-align:center;align-self:end}
+.cells .crl{font-size:14px;font-weight:900;align-self:center;padding-right:4px}
+.cells .cc2{border:1.5px solid var(--ink);border-radius:10px;text-align:center;padding:6px 0 4px;display:flex;flex-direction:column;align-items:center}
+.cells .cc2 b{font-size:19px;font-weight:900;line-height:1.2}.cells .cc2 small{font-size:11px;font-weight:700;color:var(--mute)}
+.rel{display:flex;flex-direction:column;gap:8px}
+.rr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px}
+.rn{border:2px solid var(--ink);border-radius:14px;padding:8px 6px;text-align:center;background:var(--cream)}
+.rr .rn:last-child{background:var(--mint)}
+.rn b{display:block;font-size:15px;line-height:1.35}.rn small{display:block;font-size:12px;font-weight:700;color:var(--mute);line-height:1.4}
+.ra{display:flex;flex-direction:column;align-items:center;min-width:58px;max-width:96px}
+.ra span{font-size:11.5px;font-weight:900;text-align:center;line-height:1.3}.ra i{font-style:normal;font-size:22px;font-weight:900;line-height:1}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.flow .fi{border:2px solid var(--ink);border-radius:12px;padding:7px 11px;font-size:13.5px;font-weight:700;line-height:1.45}
+.flow .fa{font-weight:900;font-size:16px}
+.cmp{display:grid;gap:0;border:2px solid var(--ink);border-radius:16px;overflow:hidden}
+.cmp .ch2{padding:9px 10px;font-weight:900;font-size:14px;text-align:center;border-bottom:2px solid var(--ink)}
+.cmp .ch2+.ch2,.cmp .cc:nth-child(even){border-left:1.5px solid var(--line)}
+.cmp .cc{padding:8px 10px;font-size:13.5px;line-height:1.55;border-top:1.5px solid var(--line)}
+.layers{display:flex;flex-direction:column;gap:6px}
+.layers .ly{border:2px solid var(--ink);border-radius:16px;padding:9px 12px;text-align:center}
+.layers .ly span{display:block;font-size:12px;font-weight:900;color:var(--mute)}
+.layers .ly b{display:block;font-size:15px;line-height:1.45}
+.layers .ly small{display:block;font-size:12.5px;color:var(--mute);font-weight:700}
+.radar.wide{max-width:420px}
+.radar{max-width:340px;margin:0 auto;width:100%}
+.radar svg text{font-family:inherit;font-weight:700}
+.live{white-space:pre-wrap;font:500 12.5px/1.6 'Zen Kaku Gothic New',sans-serif;background:var(--bg);border-radius:12px;padding:10px;max-height:200px;overflow:hidden;margin:0;color:var(--mute)}
+.memo{white-space:pre-wrap;font:500 12.5px/1.65 'Zen Kaku Gothic New',sans-serif;background:var(--bg);border-radius:12px;padding:12px;margin:8px 0 0;max-height:360px;overflow:auto}
+details.addp{background:var(--bg);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:10px}
+details.addp[open]{display:flex}
+details.addp>*+*{margin-top:10px}
+details.addp summary{font-size:14px;color:var(--ink)}
+details.redo summary{font-size:14px;color:var(--ink)}
+details.redo[open]{gap:10px}
+details summary{cursor:pointer;font-size:13px;font-weight:900;color:var(--mute)}
+.spin{width:16px;height:16px;border-radius:50%;border:3px solid var(--pink);border-top-color:var(--ink);animation:sp 1s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+<div id="sheet" class="sheet hide" role="dialog" aria-modal="true" aria-label="コピー・書き出し"><div id="sheetBody"></div></div>
+<div id="shot" aria-hidden="true"></div>
+<div id="toast" class="toast hide" role="status"></div>
+
+<script>
+/* ---- standalone mode (GitHub Pages etc.): runs only when the page is NOT inside Claude ---- */
+(function () {
+  if (window.claude) return;
+  window.URANAI_STANDALONE = true;
+  const LS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+  const downloads = { save: async ({ filename, data }) => { const blob = data instanceof Blob ? data : new Blob([data]); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); } };
+  async function sample(input, opts) {
+    opts = opts || {};
+    const key = LS.get('uranai-api-key'), model = LS.get('uranai-model') || 'claude-sonnet-5-5';
+    if (!key) throw { code: 'not_granted', message: 'no api key' };
+    let res;
+    try {
+      res = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', signal: opts.signal, headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify({ model, max_tokens: 16000, stream: true, messages: [{ role: 'user', content: String(input) }] }) });
+    } catch (e) { throw { code: e && e.name === 'AbortError' ? 'cancelled' : 'upstream_error', message: String(e) }; }
+    if (!res.ok) { let m = ''; try { m = (await res.json()).error.message; } catch (e) {} throw { code: res.status === 401 || res.status === 403 ? 'bad_key' : res.status === 429 ? 'rate_limited' : 'upstream_error', message: m || ('HTTP ' + res.status) }; }
+    const rd = res.body.getReader(), dec = new TextDecoder(); let buf = '', text = '', stop = '';
+    try {
+      for (;;) {
+        const { value, done } = await rd.read(); if (done) break;
+        buf += dec.decode(value, { stream: true });
+        let i;
+        while ((i = buf.indexOf('\n')) >= 0) {
+          const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+          if (!line.startsWith('data:')) continue;
+          let ev; try { ev = JSON.parse(line.slice(5)); } catch (e) { continue; }
+          if (ev.type === 'content_block_delta' && ev.delta && ev.delta.type === 'text_delta') { text += ev.delta.text; if (opts.onText) opts.onText({ text, delta: ev.delta.text }); }
+          else if (ev.type === 'message_delta' && ev.delta) stop = ev.delta.stop_reason || stop;
+          else if (ev.type === 'error') throw { code: 'upstream_error', message: (ev.error && ev.error.message) || 'error', text };
+        }
+      }
+    } catch (e) { if (e && e.code) throw e; throw { code: e && e.name === 'AbortError' ? 'cancelled' : 'upstream_error', message: String(e), text }; }
+    if (!text.trim()) throw { code: 'empty_completion', message: 'empty' };
+    return { text, truncated: stop === 'max_tokens' };
+  }
+  window.claude = { use: async (n) => n === 'downloads' ? downloads : n === 'sample' ? (LS.get('uranai-api-key') ? sample : null) : null };
+})();
+</script>
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const inl = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '$1').replace(/\u23CE/g, '<br>');
+const plain = (s) => String(s || '').replace(/\*\*/g, '').replace(/\u23CE/g, ' ').trim();
+const COLORS = ['#F6D3E0', '#8FCBD3', '#FFF2C2', '#D6EFE6'];
+const DOTS = ['#EE9A4D', '#E68AAE', '#8FCBD3', '#FFF2C2', '#D6EFE6', '#9DB4E8'];
+const NUMS = ['#FFF2C2', '#F6D3E0', '#8FCBD3', '#D6EFE6', '#9DB4E8'];
+const BARC = ['#EE9A4D', '#8FCBD3', '#E68AAE', '#9DB4E8', '#C9B458', '#D6EFE6'];
+const TILEC = ['#FFF2C2', '#F6D3E0', '#D6EFE6', '#E3ECFA', '#FDE3CF', '#E2F3F5'];
+const STACKC = ['#8FB0D9', '#E8B864', '#E68AAE', '#B9826A', '#8EBB9F', '#B7A6DE', '#EE9A4D'];
+const CELLC = { '陽': '#F6DDB0', '陰': '#D3DDF0', '木': '#CFE8D5', '火': '#F6C9C9', '土': '#F3DDB8', '金': '#EFE7C8', '水': '#CFDDF2' };
+const MARK = { '◎': '#D6EFE6', '○': '#FFF2C2', '△': '#F6D3E0', '★': '#8FCBD3', '×': '#fff' };
+const ICON_COPY = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2E3354" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>';
+const ICON_BACK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2E3354" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+const today = () => { const d = new Date(); return d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0'); };
+
+const S="甲乙丙丁戊己庚辛壬癸",B="子丑寅卯辰巳午未申酉戌亥";
+const BY=["ね","うし","とら","う","たつ","み","うま","ひつじ","さる","とり","いぬ","い"];
+const ELE="木火土金水";
+const NAMES=("長距離ランナーのチータ,社交家のたぬき,落ち着きのない猿,フットワークの軽い子守熊,面倒見のいい黒ひょう,愛情あふれる虎,全力疾走するチータ,磨き上げられたたぬき,大きな志をもった猿,母性豊かな子守熊,正直なこじか,人気者のゾウ,ネアカの狼,協調性のないひつじ,どっしりとした猿,コアラのなかの子守熊,強い意志をもったこじか,デリケートなゾウ,放浪の狼,物静かなひつじ,落ち着きのあるペガサス,強靭な翼をもつペガサス,無邪気なひつじ,クリエイティブな狼,穏やかな狼,粘り強いひつじ,波乱に満ちたペガサス,優雅なペガサス,チャレンジ精神の旺盛なひつじ,順応性のある狼,リーダーとなるゾウ,しっかり者のこじか,活動的な子守熊,気分屋の猿,頼られると嬉しいひつじ,好感のもたれる狼,まっしぐらに突き進むゾウ,華やかなこじか,夢とロマンの子守熊,尽くす猿,大器晩成のたぬき,足腰の強いチータ,動きまわる虎,情熱的な黒ひょう,サービス精神旺盛な子守熊,守りの猿,人間味あふれるたぬき,品格のあるチータ,ゆったりとした悠然の虎,落ち込みの激しい黒ひょう,我が道を行くライオン,統率力のあるライオン,感情豊かな黒ひょう,楽天的な虎,パワフルな虎,気どらない黒ひょう,感情的なライオン,傷つきやすいライオン,束縛を嫌う黒ひょう,慈悲深い虎").split(",");
+// 十二運（胎から順）と対応する動物
+const UN=["胎","養","長生","沐浴","冠帯","建禄","帝旺","衰","病","死","墓","絶"];
+const ANIMAL=["狼","こじか","猿","チータ","黒ひょう","ライオン","虎","たぬき","子守熊","ゾウ","ひつじ","ペガサス"];
+const ATRAIT={"狼":"独自の世界とマイペースを大切にする","こじか":"素直で人なつこく、安心できる関係を好む","猿":"器用で明るく、楽しみながら成果を出す","チータ":"行動が早く、挑戦を楽しむ","黒ひょう":"スマートさと新しさを大切にする","ライオン":"誇り高く、一流を目指して努力する","虎":"面倒見がよく、バランス感覚がある","たぬき":"経験と信頼を重んじ、場を和ませる","子守熊":"のんびりした時間を持ちつつ堅実に考える","ゾウ":"努力家で、ひとつの道を極める","ひつじ":"仲間や情報を大切にし、気配りができる","ペガサス":"自由な感性とひらめきで動く"};
+const STAR=["貫索星","石門星","鳳閣星","調舒星","禄存星","司禄星","車騎星","牽牛星","龍高星","玉堂星"];
+const STRAIT=["自立心と守りの強さ","協調性と仲間づくり","おおらかさと表現力","繊細な感性と独創性","奉仕と人を惹きつける力","堅実さと蓄積","行動力と責任感","品格と名誉を重んじる姿勢","好奇心と改革心","知性と学ぶ力"];
+const TSU=["比肩","劫財","食神","傷官","偏財","正財","偏官","正官","偏印","印綬"];
+const JUU=["天報星","天印星","天貴星","天恍星","天南星","天禄星","天将星","天堂星","天胡星","天極星","天庫星","天馳星"];
+const PT=[3,6,9,7,10,11,12,8,4,2,5,1];
+const CHOSEI=[11,6,2,9,2,9,5,0,8,3]; // 各日干の長生の支
+// 蔵干（節入りからの日数）[上限日, 干]
+const ZOU=[[[99,9]],[[9,9],[12,7],[99,5]],[[7,4],[14,2],[99,0]],[[99,1]],[[9,1],[12,9],[99,4]],[[5,4],[14,6],[99,2]],[[19,5],[99,3]],[[9,3],[12,1],[99,5]],[[10,4],[13,8],[99,6]],[[99,7]],[[9,7],[12,3],[99,4]],[[12,0],[99,8]]];
+
+// 万象学の数理計算に使う蔵干（地支ごとに全て数える）
+const ALLZ=["癸","癸辛己","戊丙甲","乙","乙癸戊","戊庚丙","己丁","丁乙己","戊壬庚","辛","辛丁戊","甲壬"].map(x=>[...x].map(ch=>S.indexOf(ch)));
+const POW=["守備","表現","魅力","攻撃","学習"];
+function energy(c){const br=[c.y.b,c.m.b,c.d.b],e=[0,0,0,0,0];
+ [c.y.s,c.m.s,c.d.s,...br.flatMap(b=>ALLZ[b])].forEach(s=>br.forEach(b=>e[Math.floor(s/2)]+=PT[twelve(s,b)]));return e}
+const idx60=p=>mod(6*p.s-5*p.b,60);
+const xy=(a,r)=>`${(160+r*Math.sin(a)).toFixed(1)},${(130-r*Math.cos(a)).toFixed(1)}`;
+function radar(labels,vals,max,title){const n=labels.length,A=i=>i*2*Math.PI/n;
+ let g="";for(let k=1;k<=5;k++)g+=`<polygon points="${labels.map((_,i)=>xy(A(i),k*19)).join(" ")}" fill="none" stroke="#e3d9e2"/>`;
+ labels.forEach((l,i)=>{const[x,y]=xy(A(i),110).split(",");const an=Math.abs(x-160)<20?"middle":x>160?"start":"end";g+=`<line x1="160" y1="130" x2="${xy(A(i),95).replace(",",'" y2="')}" stroke="#e3d9e2"/><text x="${an==="start"?x-6:an==="end"?+x+6:x}" y="${+y+4}" text-anchor="${an}" font-size="11" fill="#2d3250">${l} ${vals[i]}</text>`});
+ return`<svg viewBox="-20 0 360 250" width="100%" role="img" aria-label="${title}：${labels.map((l,i)=>l+vals[i]).join("、")}">${g}<polygon points="${vals.map((v,i)=>xy(A(i),95*v/max)).join(" ")}" fill="#e0709a33" stroke="#e0709a" stroke-width="2"/></svg>`}
+function ring(ns){const P=(n,r)=>xy((n+.5)*Math.PI/30,r);let g="";
+ for(let n=0;n<60;n++){const q=(a,r)=>xy(a*Math.PI/30,r);g+=`<polygon points="${q(n,100)} ${q(n+1,100)} ${q(n+1,110)} ${q(n,110)}" fill="${ns.includes(n)?"#e0709a":"#fff"}" stroke="#cfc6d8"/>`}
+ return`<svg viewBox="30 0 260 260" width="100%" style="max-width:300px;display:block;margin:auto" role="img" aria-label="60干支チャート：${ns.map(n=>n+1).join("、")}番">${g}<polygon points="${ns.map(n=>P(n,99)).join(" ")}" fill="#8ecbd055" stroke="#404566" stroke-width="2"/></svg>`}
+
+const KS=["一白水星","二黒土星","三碧木星","四緑木星","五黄土星","六白金星","七赤金星","八白土星","九紫火星"];
+const KE=[4,2,0,0,2,3,3,2,1],KW=["柔軟で知恵がある","面倒見がよく堅実","若々しく行動が早い","調和と信用を大切にする","強い存在感と生命力","志が高く統率力がある","明るく社交的で楽しむ","粘り強く変革を起こす","華があり知性とひらめきがある"];
+const kstar=sy=>{let r=0;for(const ch of String(sy))r+=+ch;while(r>9)r=String(r).split("").reduce((a,x)=>a+ +x,0);return((11-r)%9)||9};
+const kmonth=(star,mIdx)=>{const st=[1,4,7].includes(star)?8:[3,6,9].includes(star)?5:2;return((st-1-mIdx)%9+9)%9+1};
+const SHUKU=["昴宿","畢宿","觜宿","参宿","井宿","鬼宿","柳宿","星宿","張宿","翼宿","軫宿","角宿","亢宿","氐宿","房宿","心宿","尾宿","箕宿","斗宿","女宿","虚宿","危宿","室宿","壁宿","奎宿","婁宿","胃宿"];
+const SHYOMI=["ぼう","ひつ","し","しん","せい","き","りゅう","せい","ちょう","よく","しん","かく","こう","てい","ぼう","しん","び","き","と","じょ","きょ","き","しつ","へき","けい","ろう","い"];
+const NANA=["月","火","水","木","金","土","日"];
+const SSTART=[22,24,26,1,3,5,8,11,13,15,18,20]; // 旧暦1〜12月1日の宿番号
+function lunar(y,m,d){try{const f=new Intl.DateTimeFormat("en-u-ca-chinese",{timeZone:"Asia/Tokyo",month:"numeric",day:"numeric"}).formatToParts(new Date(Date.UTC(y,m-1,d,3)));const mo=f.find(p=>p.type==="month").value,dy=+f.find(p=>p.type==="day").value;const mm=parseInt(mo,10);if(!mm||!dy)return null;return{m:mm,d:dy,leap:/bis|閏|leap/i.test(mo)}}catch(e){return null}}
+const BIRTHSTONE=["ガーネット","アメジスト","アクアマリン","ダイヤモンド","エメラルド","パール","ルビー","ペリドット","サファイア","オパール","トパーズ","ターコイズ"];
+const ECOL=["グリーン・青緑","レッド・オレンジ","イエロー・ベージュ・ブラウン","ホワイト・ゴールド・シルバー","ブラック・ネイビー"],EDIR=["東","南","中央・南西・北東","西","北"];
+const TSUM={"比肩":"自立・対等な関係","劫財":"競争・勝負・仲間","食神":"楽しむ・表現・ゆとり","傷官":"感性・変革・こだわり","偏財":"行動・人脈・流動","正財":"堅実・蓄積・信用","偏官":"試練・挑戦・決断","正官":"責任・評価・信用","偏印":"転機・学び直し・直感","印綬":"学び・休息・援助"};
+const UNM={"胎":"新しい始まりの芽","養":"育てる・守られる","長生":"成長・スタート","沐浴":"揺らぎ・変化","冠帯":"飛躍・自信","建禄":"安定・実力発揮","帝旺":"絶頂・勢い","衰":"円熟・ペース調整","病":"内省・見直し","死":"区切り・手放し","墓":"蓄える・整理","絶":"リセット・白紙"};
+const EN5="木火土金水";
+const rel5=(a,b,na,nb)=>a===b?"比和（同じ五行）：気が合う反面、似すぎて競い合うことも":(a+1)%5===b?`${na}が${nb}を生む（相生）：与える側。尽くしすぎに注意`:(b+1)%5===a?`${nb}が${na}を生む（相生）：助けてもらえる関係`:(a+2)%5===b?`${na}が${nb}を剋す（相剋）：主導権を握りやすい`:`${nb}が${na}を剋す（相剋）：刺激や緊張が生まれやすい`;
+function parseDate(v){const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v||"");if(!m)return null;const[y,mo,d]=m.slice(1).map(Number);return y>=1900&&y<=2099?{y,m:mo,d}:null}
+const mod=(a,n)=>((a%n)+n)%n;
+const jdn=(y,m,d)=>Math.floor(Date.UTC(y,m-1,d)/864e5)+2440588;
+// 太陽黄経（度）
+function sunLon(jd){
+ const T=(jd+69/86400-2451545)/36525,r=Math.PI/180;
+ const L=280.46646+36000.76983*T+.0003032*T*T,M=(357.52911+35999.05029*T-.0001537*T*T)*r;
+ const C=(1.914602-.004817*T)*Math.sin(M)+(.019993-.000101*T)*Math.sin(2*M)+.000289*Math.sin(3*M);
+ return mod(L+C-.00569-.00478*Math.sin((125.04-1934.136*T)*r),360);
+}
+const twelve=(s,b)=>mod((s%2===0?b-CHOSEI[s]:CHOSEI[s]-b)+2,12);
+const rel=(me,o)=>mod(Math.floor(o/2)-Math.floor(me/2),5)*2+((me%2)===(o%2)?0:1);
+
+function calc(y,m,d,time,shift=0){
+ const [h,mi]=time?time.split(":").map(Number):[12,0];
+ const jd=jdn(y,m,d)-.5+(h+mi/60-9)/24;
+ const lon=sunLon(jd);
+ const mIdx=Math.floor(mod(lon-315,360)/30); // 0=寅月
+ // 節入り時刻
+ const target=mod(315+mIdx*30,360);
+ let t=jd-mod(lon-target,360)/0.9856;
+ for(let i=0;i<5;i++){let df=mod(sunLon(t)-target+180,360)-180;t-=df/0.9856}
+ const jst=x=>Math.floor(x+.5+9/24);
+ const since=jdn(y,m,d)-jst(t)+1;
+ let sy=y; if(m<=2&&mIdx>=10) sy=y-1;
+ const yi=mod(sy-4,60),ys=yi%10,yb=yi%12;
+ const mb=(mIdx+2)%12,ms=mod((ys%5)*2+2+mIdx,10);
+ const tot=h*60+mi+shift,dsh=time?Math.floor(tot/1440):0,tmn=((tot%1440)+1440)%1440,th=Math.floor(tmn/60),solar=String(th).padStart(2,"0")+":"+String(tmn%60).padStart(2,"0");
+ const di=mod(jdn(y,m,d)+49,60),ds=di%10,db=di%12;
+ let hour=null;
+ if(time){const hb=Math.floor((th+1)/2)%12;const base=mod(ds+dsh+(th===23?1:0),10);hour={s:mod((base%5)*2+hb,10),b:hb}}
+ const zou=b=>ZOU[b].find(z=>since<=z[0])[1];
+ // 節入り当日（時刻未入力だと月柱が変わる可能性）
+ let edge=false;
+ const next=mod(target+30,360);let t2=t+30.4;
+ for(let i=0;i<5;i++){let df=mod(sunLon(t2)-next+180,360)-180;t2-=df/0.9856}
+ if(jst(t)===jdn(y,m,d)||jst(t2)===jdn(y,m,d)) edge=true;
+ return{sy,solar,dsh,y:{s:ys,b:yb},m:{s:ms,b:mb},d:{s:ds,b:db},h:hour,di,since,zou,edge};
+}
+
+const YOMI=["きのえ","きのと","ひのえ","ひのと","つちのえ","つちのと","かのえ","かのと","みずのえ","みずのと"];
+const BYOMI=["ね","うし","とら","う","たつ","み","うま","ひつじ","さる","とり","いぬ","い"];
+function etoText(c){
+ const g=S[c.y.s]+B[c.y.b];let t=`${B[c.y.b]}（${BY[c.y.b]}）年・${g}（${YOMI[c.y.s]}${BYOMI[c.y.b]}）`;
+ const sp=[];
+ if(g==="丙午")sp.push("丙午の年");
+ let r=0;for(const ch of String(c.sy))r+=+ch;while(r>9)r=String(r).split("").reduce((a,x)=>a+ +x,0);
+ const star=((11-r)%9)||9;
+ if(star===5&&c.y.b===2)sp.push("五黄の寅");
+ return t+(sp.length?"　★"+sp.join("・"):"");
+}
+const reduce=(n,master=true)=>{while(n>9&&!(master&&(n===11||n===22||n===33)))n=String(n).split("").reduce((a,c)=>a+ +c,0);return n};
+const NUM={1:"開拓・自立・リーダーシップ",2:"調和・受容・パートナーシップ",3:"創造・表現・楽しむ心",4:"安定・堅実・積み重ね",5:"自由・変化・冒険",6:"愛情・責任・奉仕",7:"探究・分析・内省",8:"実現力・パワー・豊かさ",9:"博愛・完成・理解力",11:"直感・ひらめき・啓示（マスター）",22:"大きな夢を形にする力（マスター）",33:"無償の愛・癒し（マスター）"};
+const sum=a=>a.reduce((x,c)=>x+c,0);
+
+const ZODS=["牡羊座","牡牛座","双子座","蟹座","獅子座","乙女座","天秤座","蠍座","射手座","山羊座","水瓶座","魚座"];
+const ZTR=["情熱的で先頭を切る","安定と五感を大切にする","好奇心と会話力がある","情が深く身内を守る","華やかで自己表現が得意","細やかで分析的","バランスと社交性がある","集中力と洞察力がある","自由で向上心が高い","計画的で粘り強い","独創的で客観的","共感力と想像力が豊か"];
+const MB={INTJ:"建築家：戦略的に考え計画する",INTP:"論理学者：仕組みを探究する",ENTJ:"指揮官：目標に向けて率いる",ENTP:"討論者：発想と議論を楽しむ",INFJ:"提唱者：理想と洞察を大切にする",INFP:"仲介者：価値観と想像力を大切にする",ENFJ:"主人公：人を励まし導く",ENFP:"運動家：情熱と可能性を追う",ISTJ:"管理者：誠実で着実",ISFJ:"擁護者：献身的で気配り上手",ESTJ:"幹部：現実的にまとめる",ESFJ:"領事：協力的で面倒見がよい",ISTP:"巨匠：手を動かして解決する",ISFP:"冒険家：感性に正直で柔軟",ESTP:"起業家：行動しながら学ぶ",ESFP:"エンターテイナー：場を楽しく盛り上げる"};
+const mbtiText=(t,at)=>{const s=at?{A:"自己主張型",T:"激動型"}[at]:"";if(!t)return at?`タイプ未選択／${at}（${s}）`:"未選択";const[n,d]=MB[t].split("：");return`${t}${at?"-"+at:""}（${n}${at?"・"+s:""}）：${d}`};
+const BL={A:"几帳面で周りに配慮する",B:"マイペースで好奇心旺盛",O:"おおらかで目標に向かう",AB:"合理的で二面性がある"};
+
+
+const PREF=[["北海道",141.35],["青森県",140.74],["岩手県",141.15],["宮城県",140.87],["秋田県",140.10],["山形県",140.36],["福島県",140.47],["茨城県",140.45],["栃木県",139.88],["群馬県",139.06],["埼玉県",139.65],["千葉県",140.12],["東京都",139.69],["神奈川県",139.64],["新潟県",139.02],["富山県",137.21],["石川県",136.63],["福井県",136.22],["山梨県",138.57],["長野県",138.18],["岐阜県",136.72],["静岡県",138.38],["愛知県",136.91],["三重県",136.51],["滋賀県",135.87],["京都府",135.77],["大阪府",135.52],["兵庫県",135.18],["奈良県",135.83],["和歌山県",135.17],["鳥取県",134.24],["島根県",133.05],["岡山県",133.93],["広島県",132.46],["山口県",131.47],["徳島県",134.56],["香川県",134.04],["愛媛県",132.77],["高知県",133.53],["福岡県",130.42],["佐賀県",130.30],["長崎県",129.87],["熊本県",130.74],["大分県",131.61],["宮崎県",131.42],["鹿児島県",130.56],["沖縄県",127.68]];
+const CITY={"札幌":"北海道","函館":"北海道","仙台":"宮城県","さいたま":"埼玉県","川越":"埼玉県","横浜":"神奈川県","川崎":"神奈川県","相模原":"神奈川県","名古屋":"愛知県","豊田":"愛知県","神戸":"兵庫県","姫路":"兵庫県","堺":"大阪府","北九州":"福岡県","久留米":"福岡県","浜松":"静岡県","金沢":"石川県","那覇":"沖縄県","松山":"愛媛県","高松":"香川県","宇都宮":"栃木県","水戸":"茨城県","前橋":"群馬県","津":"三重県","大津":"滋賀県","甲府":"山梨県","松江":"島根県","山形":"山形県","盛岡":"岩手県","福島":"福島県","郡山":"福島県"};
+function placeLon(t){
+ t=(t||"").normalize("NFKC").replace(/\s/g,"");if(!t)return null;
+ let best=null,len=0;
+ const hit=(k,lon)=>{if(t.includes(k)&&k.length>len){best=lon;len=k.length}};
+ PREF.forEach(([n,lon])=>{hit(n,lon);hit(n.replace(/[都道府県]$/,""),lon)});
+ Object.entries(CITY).forEach(([c,pn])=>hit(c,PREF.find(x=>x[0]===pn)[1]));
+ return best;
+}
+
+function zodiac(jdnDay,time){const[h,mi]=time?time.split(":").map(Number):[12,0];return ZODS[Math.floor(sunLon(jdnDay-.5+(h+mi/60-9)/24)/30)]}
+
+/* ---------- normalise pasted text: tiles, bars, sources ---------- */
+const BR = '⏎';
+const isNumbered = (t) => /^(\d+[.．、]|[①-⑳]|Part\s*\d|第.+?部)/i.test(t);
+function prepMd(md) {
+  let L0 = String(md || '').replace(/\r/g, '').replace(/&#x20;|&nbsp;/g, ' ').split('\n'), L = [];
+  for (let i = 0; i < L0.length; i++) {
+    const m = L0[i].trim().match(/^```\s*([a-zA-Z]+)\s*$/);
+    if (!m) { L.push(L0[i]); continue; }
+    const body = []; let k = i + 1;
+    while (k < L0.length && !/^```\s*$/.test(L0[k].trim())) { if (L0[k].trim()) body.push(L0[k].trim()); k++; }
+    const blk = fenceBlock(m[1].toLowerCase(), body);
+    if (blk) { L.push('', '@@' + JSON.stringify(blk), ''); } else { L.push(...body); }
+    i = k;
+  }
+  // hard line breaks ("\" at the end) join with the next non-blank line
+  const J = [];
+  for (let i = 0; i < L.length; i++) {
+    let s = L[i];
+    while (/\\\s*$/.test(s) && i + 1 < L.length) { s = s.replace(/\\\s*$/, '').trimEnd(); let k = i + 1; while (k < L.length && !L[k].trim()) k++; if (k >= L.length) break; const nx = L[k].trim(); s += nx === '\\' ? '\\' : BR + nx; i = k; }
+    J.push(s.replace(new RegExp(BR + '+', 'g'), BR));
+  }
+  // sources and images that cannot be shown
+  const S = []; let src = false;
+  for (const s of J) {
+    const t = s.trim();
+    if (/^\[(image|画像)?\]\(https?:[^)]*favicons?[^)]*\)$/i.test(t) || /^!?\[image\]\(/i.test(t)) { src = true; continue; }
+    if (src && t) { src = false; if (!/^\+\d+$/.test(t)) S.push('※ 参考：' + t.replace(/\s*\+\d+$/, '')); continue; }
+    if (/^!?\[[^\]]*\]\(https?:[^)]*\)$/.test(t)) continue;
+    S.push(s.replace(/^(#{1,5})\s+\*\*(.+?)\*\*\s*$/, '$1 $2'));
+  }
+  // classify lines
+  const info = S.map((s) => {
+    const t = s.trim(); let m;
+    if (!t) return { k: 'blank' };
+    if ((m = t.match(/^(#{1,5})\s+(.*)$/))) return { k: 'h', lv: m[1].length, text: m[2].replace(/\*\*/g, '').trim() };
+    if ((m = t.match(/^\*\*([^*]+)\*\*$/)) && m[1].length <= 24 && !t.includes(BR)) return { k: 'bold', text: m[1].trim() };
+    if (!/^([-*・|>→※#]|\d+[.)．]\s)/.test(t) && !/\*\*/.test(t) && t.split(BR).every((x) => x.trim().length <= 26 && !/[。！？]$/.test(x.trim()))) return { k: 'short', text: t.split(BR).map((x) => x.trim()).join(BR) };
+    return { k: 'other' };
+  });
+  let firstH = info.findIndex((x) => x.k === 'h');
+  const prevNB = (i) => { for (let j = i - 1; j >= 0; j--) if (info[j].k !== 'blank') return j; return -1; };
+  info.forEach((x, i) => {
+    if (x.k !== 'h' || i === firstH || isNumbered(x.text)) return;
+    const p = prevNB(i), pk = p >= 0 ? info[p].k : '';
+    if (x.text.length <= 4 || ((pk === 'short' || pk === 'bold' || pk === 'val') && x.text.length <= (x.lv >= 3 ? 8 : 24))) x.k = 'val';
+  });
+  // runs of short lines → tiles or bars
+  const out = []; let i = 0;
+  while (i < S.length) {
+    const x = info[i];
+    if (!['short', 'bold', 'val'].includes(x.k)) { out.push(S[i]); i++; continue; }
+    const idx = []; let j = i;
+    while (j < S.length && ['short', 'bold', 'val', 'blank'].includes(info[j].k)) { if (info[j].k !== 'blank') idx.push(j); j++; }
+    const run = idx.map((k) => info[k]);
+    const block = runBlock(run);
+    if (block) { out.push('@@' + JSON.stringify(block)); i = j; continue; }
+    // not a figure: keep lines, but value headings go back to being headings
+    for (let k = i; k < j; k++) out.push(S[k]);
+    i = j;
+  }
+  return out.join('\n');
+}
+function radarWide(labels, vals, max) {
+  const n = labels.length, cx = 200, cy = 170, R = 105, A = (i) => -Math.PI / 2 + i * 2 * Math.PI / n;
+  const pt = (i, r) => [cx + r * Math.cos(A(i)), cy + r * Math.sin(A(i))];
+  const wrap = (t) => { t = String(t); if (t.length <= 7) return [t]; const h = Math.ceil(t.length / 2); return [t.slice(0, h), t.slice(h)]; };
+  let g = '';
+  for (let k = 1; k <= 4; k++) g += '<polygon points="' + labels.map((_, i) => pt(i, R * k / 4).join(',')).join(' ') + '" fill="none" stroke="#E3D9E2"/>';
+  labels.forEach((_, i) => { const [x, y] = pt(i, R); g += '<line x1="' + cx + '" y1="' + cy + '" x2="' + x + '" y2="' + y + '" stroke="#E3D9E2"/>'; });
+  g += '<polygon points="' + vals.map((v, i) => pt(i, R * Math.max(0, v) / max).join(',')).join(' ') + '" fill="#E68AAE40" stroke="#E68AAE" stroke-width="2.5"/>';
+  vals.forEach((v, i) => { const [x, y] = pt(i, R * Math.max(0, v) / max); g += '<circle cx="' + x + '" cy="' + y + '" r="4" fill="#E68AAE" stroke="#2E3354" stroke-width="1.5"/>'; });
+  labels.forEach((l, i) => {
+    const [x, y] = pt(i, R + 16), c = Math.cos(A(i)), anc = Math.abs(c) < 0.25 ? 'middle' : c > 0 ? 'start' : 'end';
+    const ls = wrap(l), dy = Math.sin(A(i)) < -0.5 ? -(ls.length - 1) * 15 - 4 : Math.sin(A(i)) > 0.5 ? 12 : -((ls.length - 1) * 15) / 2 + 4;
+    g += '<text x="' + x.toFixed(1) + '" y="' + (y + dy).toFixed(1) + '" text-anchor="' + anc + '" font-size="13" font-weight="700" fill="#2E3354">' + ls.map((t, j) => '<tspan x="' + x.toFixed(1) + '" dy="' + (j ? 15 : 0) + '">' + esc(t) + (j === ls.length - 1 ? ' <tspan fill="#E68AAE" font-weight="900">' + esc(vals[i]) + '</tspan>' : '') + '</tspan>').join('') + '</text>';
+  });
+  return '<svg viewBox="0 0 400 340" width="100%" role="img" aria-label="' + esc(labels.map((l, i) => l + ' ' + vals[i]).join('、')) + '">' + g + '</svg>';
+}
+function fenceBlock(type, rows) {
+  const sp = (r) => r.replace(/^[-*・]\s*/, '').split(/\s*[|｜]\s*/).map((x) => x.replace(/\\n|<br>/g, BR).trim());
+  const R = rows.map(sp);
+  if (!R.length) return null;
+  if (type === 'tiles' || type === 'steps' || type === 'concept') return { t: 'tiles', caption: [], steps: type === 'steps', single: type === 'concept' ? 'dark' : (type === 'tiles' && R.length === 1 ? 'light' : undefined), tiles: R.map((c) => ({ label: c[0] ? [c[0]] : [], big: type === 'steps' ? '' : (c[1] || ''), name: type === 'steps' ? (c[1] || '') : (c[2] || ''), score: '', caps: (type === 'steps' ? c.slice(2) : c.slice(3)).filter(Boolean) })) };
+  if (type === 'bars') return { t: 'bars', bars: R.map((c) => ({ label: c[0], v: parseFloat(String(c[1]).replace(/[^\d.\-]/g, '')) || 0, note: c.slice(2).join(' ') })) };
+  if (type === 'radar') { const ok = R.filter((c) => !isNaN(parseFloat(c[1]))); return ok.length >= 3 ? { t: 'radar', labels: ok.map((c) => c[0]), vals: ok.map((c) => parseFloat(c[1])), max: Math.max(...ok.map((c) => parseFloat(c[2]) || 0), ...ok.map((c) => parseFloat(c[1]))) } : null; }
+  if (type === 'flow' || type === 'cycle') { const items = R.length === 1 ? rows[0].split(/\s*(?:→|->|⇒)\s*/) : R.map((c) => c.filter(Boolean).join('：')); return { t: 'flow', loop: type === 'cycle', items }; }
+  if (type === 'compare') return { t: 'compare', head: R[0], rows: R.slice(1) };
+  if (type === 'stack') return { t: 'stack', rows: R.map((c) => ({ label: c[0], segs: c.slice(1).map((x) => { const m = x.match(/^(.*?)[:：]\s*([-\d.]+)\s*$/); return m ? { k: m[1].trim(), v: parseFloat(m[2]) } : null; }).filter(Boolean) })).filter((r) => r.segs.length) };
+  if (type === 'cells') { const head = rows[0] && /^#/.test(rows[0]) ? sp(rows[0].replace(/^#\s*/, '')) : null; const body = (head ? R.slice(1) : R); return { t: 'cells', head, rows: body.map((c) => ({ label: c[0], cells: c.slice(1).map((x) => { const m = x.match(/^(.*?)[:：](.*)$/); return m ? { c: m[1].trim(), k: m[2].trim() } : { c: x, k: '' }; }) })) }; }
+  if (type === 'relation') return { t: 'relation', rows: rows.map((l) => { const [main, lab] = l.replace(/^[-*・]\s*/, '').split(/\s*[|｜]\s*/); const m = String(main).match(/^(.*?)\s*(<->|↔|->|→|⇒)\s*(.*)$/); return m ? { a: m[1], b: m[3], both: /<->|↔/.test(m[2]), lab: lab || '' } : null; }).filter(Boolean) };
+  if (type === 'layers') return { t: 'layers', rows: R };
+  if (type === 'matrix') return { t: 'compare', head: R[0], rows: R.slice(1) };
+  return null;
+}
+function runBlock(run) {
+  if (run.length < 2) return null;
+  // label / number / percent triples → bars
+  if (run.length >= 6 && run.length % 3 === 0 && run.every((r) => r.k === 'short')) {
+    const bars = [];
+    for (let k = 0; k < run.length; k += 3) {
+      const [a, b, c] = [run[k].text, run[k + 1].text, run[k + 2].text];
+      if (!/^\d+(\.\d+)?$/.test(b) || !/^\d+(\.\d+)?\s*%$/.test(c)) return null;
+      bars.push({ label: a, v: +b, note: c });
+    }
+    return { t: 'bars', bars };
+  }
+  if (!run.some((r) => r.k === 'val' || r.k === 'bold')) return null;
+  // drop axis ticks (3+ bare numbers in a row)
+  const r2 = []; for (let k = 0; k < run.length; k++) { let e = k; while (e < run.length && run[e].k === 'short' && /^\d+$/.test(run[e].text)) e++; if (e - k >= 3) { k = e - 1; continue; } r2.push(run[k]); }
+  const isVal = (r) => r && (r.k === 'val' || r.k === 'bold');
+  const f = r2.findIndex(isVal);
+  const labelMode = f > 0 && r2[f - 1].k === 'short';
+  const tiles = [], caption = r2.slice(0, labelMode ? f - 1 : f).map((r) => r.text); let cur = null;
+  const fresh = () => { cur = { label: [], big: '', name: '', score: '', caps: [] }; tiles.push(cur); };
+  r2.slice(labelMode ? f - 1 : f).forEach((r, k, arr) => {
+    const next = arr[k + 1];
+    if (r.k === 'val') {
+      if (cur && cur.big && cur.name && !cur.score && !cur.caps.length && /\d/.test(r.text)) { cur.score = r.text; return; }
+      if (!cur || (cur.big && (cur.name || cur.caps.length)) || (cur.name && !cur.big && cur.caps.length)) fresh();
+      cur.big = cur.big ? cur.big + BR + r.text : r.text; return;
+    }
+    if (r.k === 'bold') {
+      if (cur && cur.big && !cur.name) { cur.name = r.text; return; }
+      if (!cur || cur.name || cur.caps.length) { if (!(cur && !cur.big && !cur.name && cur.label.length)) fresh(); }
+      cur.name = r.text; return;
+    }
+    if (labelMode && next && (next.k === 'val' || (next.k === 'bold' && (!cur || cur.name))) && (!cur || cur.big || cur.name)) { fresh(); cur.label.push(r.text); return; }
+    if (!cur) { fresh(); cur.label.push(r.text); return; }
+    if (!cur.big && !cur.name) { cur.label.push(r.text); return; }
+    if (cur.name && !cur.big && /^\d+(\.\d+)?$/.test(r.text) && !cur.caps.length) { cur.big = r.text; return; }
+    cur.caps.push(r.text);
+  });
+  const good = tiles.filter((t) => t.big || t.name);
+  if (!good.length || (good.length === 1 && !good[0].label.length && !good[0].caps.length)) return null;
+  return { t: 'tiles', caption, tiles: good };
+}
+const tagOf = (t) => { const m = t.match(/\s*[\[［]([^\]］]+)[\]］]\s*$/); return m ? [t.replace(m[0], '').trim(), m[1]] : [t.trim(), '']; };
+const tagLabel = (t) => /AI/.test(t) ? 'AIが追加' : /訂正/.test(t) ? '計算を訂正' : t;
+function parseMd(md) {
+  const out = { title: '', blocks: [] };
+  let card = null, pending = null, para = [], tbl = null, list = null;
+  const lines = prepMd(md).split('\n');
+  const ensure = () => { if (!card) { card = { title: pending ? pending.text : '', tag: pending ? pending.tag : '', items: [], raw: [], implicit: true }; out.blocks.push({ type: 'card', card }); } };
+  const flushP = () => { if (para.length) { ensure(); const s = para.join('\n'); if (/^\*\*[^*]+\*\*$/.test(s.trim())) card.items.push({ t: 'h', s: s.trim().slice(2, -2) }); else card.items.push({ t: 'p', s }); para = []; } };
+  const flushT = () => { if (tbl) { ensure(); card.items.push({ t: 'table', head: tbl[0], rows: tbl.slice(1) }); tbl = null; } };
+  const flushAll = () => { flushP(); flushT(); list = null; };
+  for (const raw of lines) {
+    const line = raw.replace(/\s+$/, ''), tr = line.trim();
+    let m;
+    if ((m = tr.match(/^(#{1,5})\s+(.*)$/))) {
+      flushAll();
+      const lv = m[1].length; const [txt, tag] = tagOf(m[2].replace(/^[■□●◆]\s*/, ''));
+      if (lv === 1 && !out.title && !out.blocks.length) { out.title = txt; continue; }
+      if (lv === 3 && out.title && !out.sub && !out.blocks.length) { out.sub = txt; continue; }
+      if (lv === 2 && /^[①-⑳]/.test(txt)) { card = { title: txt, tag, items: [], raw: [] }; out.blocks.push({ type: 'card', card }); pending = null; continue; }
+      if (lv <= 2) { out.blocks.push({ type: lv === 1 && !/^\d+[.．、\s　]/.test(txt) ? 'part' : 'group', text: txt, tag }); card = null; pending = lv === 2 ? { text: '', tag: '' } : null; continue; }
+      if (lv >= 4 && card) { card.items.push({ t: 'h', s: txt }); card.raw.push(txt); continue; }
+      card = { title: txt, tag, items: [], raw: [] }; out.blocks.push({ type: 'card', card }); pending = null; continue;
+    }
+    if (/^(-{3,}|\*{3,}|_{3,})$/.test(tr)) { flushAll(); continue; }
+    if (!tr) { flushP(); flushT(); if (!(list && list.t === 'ol')) list = null; continue; }
+    if (tr.startsWith('@@{')) { flushP(); flushT(); list = null; ensure(); const blk = JSON.parse(tr.slice(2)); card.items.push(blk); card.raw.push(blk.t !== 'bars' && blk.t !== 'tiles' ? '' : blk.t === 'bars' ? blk.bars.map((b) => b.label + ' ' + b.v + '（' + b.note + '）').join(' / ') : blk.tiles.map((t) => [t.label.join(' '), t.big, t.name, t.caps.join('・')].filter(Boolean).join(' ')).join('\n')); continue; }
+    if (list && list.t === 'ol' && /^\s{2,}\S/.test(line) && !/^\s*[-*・]\s/.test(line)) { const last = list.items[list.items.length - 1]; last.s += '\u23CE' + tr; card.raw.push(tr); continue; }
+    ensure(); card.raw.push(tr);
+    if (tr.startsWith('|')) {
+      flushP(); list = null;
+      const cells = tr.replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+      if (cells.every((c) => /^:?-{2,}:?$/.test(c) || c === '')) continue;
+      (tbl = tbl || []).push(cells); continue;
+    }
+    flushT();
+    if ((m = line.match(/^(\s*)[-*・]\s+(.*)$/))) {
+      flushP(); const depth = m[1].length >= 2 ? 1 : 0;
+      if (depth && list && list.t === 'ol') { const last = list.items[list.items.length - 1]; (last.sub = last.sub || []).push(m[2]); continue; }
+      if (!list || list.t !== 'ul') { list = { t: 'ul', items: [] }; card.items.push(list); }
+      list.items.push({ s: m[2], d: depth }); continue;
+    }
+    if ((m = tr.match(/^(\d+)[.)．]\s+(.*)$/))) {
+      flushP();
+      if (!list || list.t !== 'ol') { list = { t: 'ol', items: [] }; card.items.push(list); }
+      list.items.push({ n: m[1], s: m[2] }); continue;
+    }
+    if (tr.startsWith('>')) { flushP(); list = null; card.items.push({ t: 'quote', s: tr.replace(/^>\s*/, '') }); continue; }
+    if (tr.startsWith('→')) { flushP(); list = null; card.items.push({ t: 'arrow', s: tr.replace(/^→\s*/, '') }); continue; }
+    if (tr.startsWith('※')) { flushP(); list = null; card.items.push({ t: 'small', s: tr }); continue; }
+    if (list && list.t === 'ul' && /^\s{2,}/.test(line)) { list.items[list.items.length - 1].s += ' ' + tr; continue; }
+    list = null; para.push(tr);
+  }
+  flushAll();
+  return out;
+}
+
+/* ---------- blocks → html ---------- */
+const NUMRE = /^\**\s*[-+]?\d+(\.\d+)?\s*\**$/;
+function splitTitle(s) { const m = s.match(/^\*\*(.+?)\*\*\s*[：:]?\s*(.*)$/); return m ? [m[1], m[2]] : null; }
+function tableHtml(it) {
+  const H = it.head, R = it.rows.filter((r) => r.some((c) => c)); const nc = H.length;
+  if (!R.length) return '';
+  const cell = (r, j) => (r[j] || '').trim();
+  // rating marks → stacked rows with badge
+  const mi = H.findIndex((h, j) => j > 0 && R.every((r) => MARK[cell(r, j)]));
+  if (mi > 0) return '<div class="mrows">' + R.map((r) => '<div class="mr"><span class="mk" style="background:' + MARK[cell(r, mi)] + '">' + esc(cell(r, mi)) + '</span><span style="flex:1"><span class="k">' + inl(r[0]) + '</span>' + r.map((c, j) => (j && j !== mi && c.trim()) ? '<span class="' + (j === 1 ? 'm1' : 'm2') + '">' + inl(c) + '</span>' : '').join('') + '</span></div>').join('') + '</div>';
+  // one numeric column → bar chart
+  const numCols = H.map((h, j) => j > 0 && R.every((r) => NUMRE.test(cell(r, j)))).map((x, j) => x ? j : -1).filter((j) => j > 0);
+  if (numCols.length === 1 && R.length <= 10) {
+    const j = numCols[0], vals = R.map((r) => parseFloat(plain(cell(r, j)))), mx = Math.max(...vals, 1);
+    return '<div class="bars">' + R.map((r, i) => '<div class="bar"><div class="bl"><span>' + inl(r[0]) + '</span><b>' + esc(vals[i]) + '</b></div><div class="tr"><i style="width:' + Math.max(2, Math.round(vals[i] / mx * 100)) + '%;background:' + BARC[i % BARC.length] + '"></i></div>' + r.map((c, k) => (k && k !== j && c.trim()) ? '<small>' + (plain(H[k]) ? esc(plain(H[k])) + '：' : '') + inl(c) + '</small>' : '').join('') + '</div>').join('') + '</div>';
+  }
+  // several numeric columns, short cells → compact grid
+  const shortAll = R.every((r) => r.every((c, k) => !k || plain(c).length <= 8));
+  if (nc >= 3 && shortAll) {
+    const cols = 'minmax(64px,1.4fr) ' + Array(nc - 1).fill('minmax(0,1fr)').join(' ');
+    return '<div class="grid" style="grid-template-columns:' + cols + '">' + H.map((h, k) => '<span class="h' + (k ? '' : ' l') + '">' + inl(h) + '</span>').join('') + R.map((r) => r.map((c, k) => '<span class="' + (k ? (/^\*\*/.test(c.trim()) ? 'hi' : '') : 'l') + '">' + inl(c) + '</span>').join('')).join('') + '</div>';
+  }
+  // two columns → key / value
+  if (nc === 2) return '<div class="kv">' + (H[0] || H[1] ? '<div class="kvh" style="border:0;padding:0"><span>' + inl(H[0]) + '</span><span>' + inl(H[1]) + '</span></div>' : '') + R.map((r) => '<div><span class="k">' + inl(r[0]) + '</span><span class="v">' + inl(r[1] || '') + '</span></div>').join('') + '</div>';
+  // three columns → key / main + note
+  if (nc === 3) return '<div class="kv">' + (plain(H[1]) && plain(H[2]) ? '<div class="kvh" style="border:0;padding:0"><span>' + inl(H[0]) + '</span><span>' + inl(H[1]) + ' ／ ' + inl(H[2]) + '</span></div>' : '') + R.map((r) => '<div><span class="k">' + inl(r[0]) + '</span><span class="v">' + (cell(r, 1) ? '<b>' + inl(r[1]) + '</b>' : '') + (cell(r, 2) ? (cell(r, 1) ? '<small>' : '<span>') + inl(r[2]) + (cell(r, 1) ? '</small>' : '</span>') : '') + '</span></div>').join('') + '</div>';
+  // wide text tables → one box per row, labelled by the header
+  return '<div class="rows">' + R.map((r) => '<div class="rw"><b>' + inl(r[0]) + '</b>' + r.map((c, k) => (k && c.trim()) ? '<div><i>' + inl(H[k] || '') + '</i><span>' + inl(c) + '</span></div>' : '').join('') + '</div>').join('') + '</div>';
+}
+function liHtml(x) { return '<li class="d' + x.d + '">' + inl(x.s) + '</li>'; }
+function itemHtml(it) {
+  if (it.t === 'p') return '<p>' + inl(it.s).replace(/\n/g, '<br>') + '</p>';
+  if (it.t === 'h') return '<h5>' + inl(it.s) + '</h5>';
+  if (it.t === 'arrow') return '<p class="arrow"><span>' + inl(it.s) + '</span></p>';
+  if (it.t === 'quote') return '<p class="quote">' + inl(it.s) + '</p>';
+  if (it.t === 'small') return '<p class="small">' + inl(it.s) + '</p>';
+  if (it.t === 'ul') return '<ul>' + it.items.map(liHtml).join('') + '</ul>';
+  if (it.t === 'ol') return '<div class="ol">' + it.items.map((x, i) => { const st = splitTitle(x.s); return '<div class="oi"><span class="num" style="background:' + NUMS[i % NUMS.length] + '">' + esc(x.n) + '</span><span style="flex:1">' + (st ? '<b class="t">' + inl(st[0]) + '</b>' + (st[1] ? '<span class="b">' + inl(st[1]) + '</span>' : '') : '<span class="b">' + inl(x.s) + '</span>') + (x.sub ? '<ul>' + x.sub.map((s) => '<li>' + inl(s) + '</li>').join('') + '</ul>' : '') + '</span></div>'; }).join('') + '</div>';
+  if (it.t === 'table') return tableHtml(it);
+  if (it.t === 'svg') return it.html;
+  if (it.t === 'radar') { const mx = Math.max(it.max || 0, ...it.vals, 1); return '<div class="radar wide">' + radarWide(it.labels.map((l) => plain(l)), it.vals, mx) + '</div>'; }
+  if (it.t === 'flow') return '<div class="flow' + (it.loop ? ' loop' : '') + '">' + it.items.map((x, i) => '<span class="fi" style="background:' + TILEC[i % TILEC.length] + '">' + inl(x) + '</span>' + (i < it.items.length - 1 ? '<span class="fa" aria-hidden="true">→</span>' : '')).join('') + (it.loop ? '<span class="fa" aria-hidden="true">↻</span>' : '') + '</div>';
+  if (it.t === 'stack') {
+    const keys = []; it.rows.forEach((r) => r.segs.forEach((g) => { if (!keys.includes(g.k)) keys.push(g.k); }));
+    const col = (k) => STACKC[keys.indexOf(k) % STACKC.length];
+    return '<div class="stack">' + it.rows.map((r) => { const tot = r.segs.reduce((a, g) => a + Math.max(0, g.v), 0) || 1; return '<div class="sr"><div class="sh"><b>' + inl(r.label) + '</b><span>合計 ' + esc(Math.round(tot * 10) / 10) + '</span></div><div class="sb">' + r.segs.filter((g) => g.v > 0).map((g) => '<i style="flex:' + g.v + ';background:' + col(g.k) + '" title="' + esc(g.k + ' ' + g.v) + '">' + (g.v / tot > 0.09 ? esc(g.v) : '') + '</i>').join('') + '</div></div>'; }).join('') + '<div class="lg">' + keys.map((k) => '<span><i style="background:' + col(k) + '"></i>' + esc(k) + '</span>').join('') + '</div></div>';
+  }
+  if (it.t === 'cells') {
+    const n = Math.max(...it.rows.map((r) => r.cells.length), it.head ? it.head.length : 0, 1);
+    const tags = []; it.rows.forEach((r) => r.cells.forEach((c) => { if (c.k && !tags.includes(c.k)) tags.push(c.k); }));
+    const bg = (k) => CELLC[k] || STACKC[tags.indexOf(k) % STACKC.length];
+    return '<div class="cells" style="grid-template-columns:auto repeat(' + n + ',minmax(0,1fr))">' + (it.head ? '<span></span>' + it.head.map((h) => '<span class="chh">' + inl(h) + '</span>').join('') + Array(Math.max(0, n - it.head.length)).fill('<span></span>').join('') : '') + it.rows.map((r) => '<span class="crl">' + inl(r.label) + '</span>' + r.cells.map((c) => '<span class="cc2" style="background:' + (c.k ? bg(c.k) : '#fff') + '"><b>' + inl(c.c) + '</b>' + (c.k ? '<small>' + esc(c.k) + '</small>' : '') + '</span>').join('') + Array(Math.max(0, n - r.cells.length)).fill('<span></span>').join('')).join('') + '</div>' + (tags.length > 1 ? '<div class="lg">' + tags.map((k) => '<span><i style="background:' + bg(k) + '"></i>' + esc(k) + '</span>').join('') + '</div>' : '');
+  }
+  if (it.t === 'relation') {
+    const node = (t) => { const m = String(t).match(/^(.*?)[（(](.*)[)）]\s*$/); return '<div class="rn">' + (m ? '<b>' + inl(m[1]) + '</b><small>' + inl(m[2]) + '</small>' : '<b>' + inl(t) + '</b>') + '</div>'; };
+    return '<div class="rel">' + it.rows.map((r) => '<div class="rr">' + node(r.a) + '<div class="ra"><span>' + inl(r.lab) + '</span><i>' + (r.both ? '⇄' : '→') + '</i></div>' + node(r.b) + '</div>').join('') + '</div>';
+  }
+  if (it.t === 'compare') return '<div class="cmp" style="grid-template-columns:repeat(' + it.head.length + ',minmax(0,1fr))">' + it.head.map((h, i) => '<div class="ch2" style="background:' + TILEC[i % TILEC.length] + '">' + inl(h) + '</div>').join('') + it.rows.map((r) => it.head.map((_, i) => '<div class="cc">' + inl(r[i] || '') + '</div>').join('')).join('') + '</div>';
+  if (it.t === 'layers') { const n = it.rows.length; return '<div class="layers">' + it.rows.map((r, i) => '<div class="ly" style="margin:0 ' + (i * 14) + 'px;background:' + TILEC[i % TILEC.length] + '"><span>' + inl(r[0]) + '</span><b>' + inl(r[1] || '') + '</b>' + (r[2] ? '<small>' + inl(r[2]) + '</small>' : '') + '</div>').join('') + '</div>'; }
+  if (it.t === 'kv') return '<div class="kv">' + it.rows.map((r) => '<div><span class="k">' + inl(r[0]) + '</span><span class="v">' + inl(r[1]) + '</span></div>').join('') + '</div>';
+  if (it.t === 'bars') { const mx = Math.max(...it.bars.map((b) => b.v), 1); return '<div class="bars">' + it.bars.map((b, i) => '<div class="bar"><div class="bl"><span>' + inl(b.label) + '</span><b>' + esc(b.v) + ' <small style="display:inline;margin:0">' + esc(b.note) + '</small></b></div><div class="tr"><i style="width:' + Math.max(2, Math.round(b.v / mx * 100)) + '%;background:' + BARC[i % BARC.length] + '"></i></div></div>').join('') + '</div>'; }
+  if (it.t === 'tiles') { const one = it.tiles.length === 1 && it.single !== 'light'; const step = it.steps || (it.tiles.length > 1 && it.tiles.every((t) => /^STEP/i.test(t.label.join('')))); return (it.caption.length ? '<p class="small">' + it.caption.map(inl).join(' ') + '</p>' : '') + '<div class="tiles' + (one ? ' one' : '') + (it.tiles.length === 1 ? ' solo' : '') + (step ? ' steps' : '') + (it.four ? ' four' : (it.tiles.length === 2 || it.tiles.length === 4 ? ' two' : '')) + '">' + it.tiles.map((t, i) => '<div class="tile" style="background:' + (one ? 'var(--ink);color:#fff' : TILEC[i % TILEC.length]) + '">' + (t.label.length ? '<span class="tl">' + t.label.map(inl).join('<br>') + '</span>' : '') + (t.big ? '<b class="tb' + (plain(t.big).length > 6 ? ' long' : '') + '">' + inl(t.big) + '</b>' : '') + (t.name ? '<b class="tn">' + inl(t.name) + '</b>' : '') + (t.score ? '<b class="tb">' + inl(t.score) + '</b>' : '') + (t.caps.length ? '<span class="tc">' + t.caps.map(inl).join('<br>') + '</span>' : '') + '</div>').join('') + '</div>'; }
+  return '';
+}
+let CARDS = [];
+function cardText(c) { return (c.title ? '■ ' + plain(c.title) + '\n' : '') + c.raw.map((l) => l.replace(/\*\*/g, '').replace(/\u23CE/g, '\n')).join('\n'); }
+function cardHtml(c, i, copyable, key) {
+  const k = CARDS.push(c) - 1;
+  if (!c.title && !c.tag) return '<section class="card imp' + (key ? ' key' : '') + '">' + (copyable ? '<button class="cp" data-copy="' + k + '" aria-label="このカードをコピー">' + ICON_COPY + '</button>' : '') + c.items.map(itemHtml).join('') + '</section>';
+  const head = (c.title || c.tag || copyable) ? '<div class="ch">' + (c.title ? '<span class="dot" style="background:' + DOTS[i % DOTS.length] + '"></span><h4>' + inl(c.title) + '</h4>' : '<span style="flex:1"></span>') + (c.tag ? '<span class="tag">' + esc(tagLabel(c.tag)) + '</span>' : '') + (copyable ? '<button class="cp" data-copy="' + k + '" aria-label="' + esc(plain(c.title) || 'このカード') + 'をコピー">' + ICON_COPY + '</button>' : '') + '</div>' : '';
+  return '<section class="card' + (key ? ' key' : '') + '">' + head + c.items.map(itemHtml).join('') + '</section>';
+}
+let gid = 0;
+function docHtml(p, copyable) {
+  let i = 0, gn = 0, firstCard = true;
+  const blocks = p.blocks;
+  const numbered = blocks.some((b) => b.type === 'group' && /^\d+[.．、\s　]/.test(b.text));
+  return blocks.map((b, bi) => {
+    if (b.type === 'part') {
+      b.id = 'g' + (gid++); const m = b.text.match(/^(Part\s*\d+|第.+?部)[\s　:：]*(.*)$/i);
+      return '<div class="part" id="' + b.id + '">' + (m ? '<small>' + esc(m[1].toUpperCase()) + '</small><h3>' + inl(m[2] || m[1]) + '</h3>' : '<h3>' + inl(b.text) + '</h3>') + '</div>';
+    }
+    if (b.type === 'group') {
+      b.id = 'g' + (gid++); gn++;
+      const m = b.text.match(/^(\d+)[.．、\s　]+(.*)$/);
+      return '<div class="grp" id="' + b.id + '"><span class="gn"' + (m || !numbered ? '' : ' style="background:var(--cream);color:var(--ink);border:2px solid var(--ink)"') + '>' + esc(m ? m[1] : (numbered ? '★' : gn)) + '</span><h3>' + inl(m ? m[2] : b.text) + '</h3>' + (b.tag ? '<span class="tag">' + esc(tagLabel(b.tag)) + '</span>' : '') + '</div>';
+    }
+    if (!b.card.items.length) return b.card.title ? '<div class="grp"><span class="gn" style="background:var(--cream);color:var(--ink);border:2px solid var(--ink)">★</span><h3>' + inl(b.card.title) + '</h3></div>' : '';
+    const key = firstCard && b.card.implicit; firstCard = false;
+    return cardHtml(b.card, i++, copyable, key);
+  }).join('');
+}
+function tocLabel(b) { return plain(b.text).replace(/^(\d+)[.．、\s　]+/, '').replace(/^Part\s*\d+[\s　]*/i, '').replace(/^(.{13}).+$/, '$1…'); }
+
+/* ---------- diagnosis: form fields → designed cards + memo text ---------- */
+const gz = (p) => S[p.s] + B[p.b];
+const FIELD_KEYS = ['ask', 'name', 'role', 'bd', 'bt', 'sex', 'place', 'roma', 'mbti', 'at', 'blood', 'zod', 'sib', 'eto', 'name2', 'bd2', 'a1', 'a2', 'a3', 'a4', 'a5'];
+function parseYmd(v) { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(v || ''); if (!m) return null; const [y, mo, d] = m.slice(1).map(Number); return y >= 1900 && y <= 2099 ? { y, m: mo, d } : null; }
+function autoZod(f) { const p = parseYmd(f.bd); return p ? zodiac(jdn(p.y, p.m, p.d), f.bt) : ''; }
+function autoEto(f) { const p = parseYmd(f.bd); return p ? etoText(calc(p.y, p.m, p.d, f.bt)) : ''; }
+const STG = ['胎児', '赤ちゃん', '小学生', '高校3年生', '成人式', 'エリートビジネスマン', '社長', '会長', '寝たきり老人', '危篤状態', '埋葬', '魂'];
+const STS = ['芽生え', '育つ', '成長', '揺らぎ', '飛躍', '実力発揮', '絶頂', '円熟', '内省', '区切り', '蓄え', 'リセット'];
+const ANI_EMO = { '狼': '🐺', 'こじか': '🦌', '猿': '🐒', 'チータ': '🐆', '黒ひょう': '🐈‍⬛', 'ライオン': '🦁', '虎': '🐯', 'たぬき': '🦝', '子守熊': '🐨', 'ゾウ': '🐘', 'ひつじ': '🐑', 'ペガサス': '🦄' };
+function diagnose(f) {
+  const p = parseYmd(f.bd); if (!p) return null;
+  const v = (k) => String(f[k] || '').trim();
+  const time = v('bt'), plc = v('place'), lon = placeLon(plc), shift = time && lon ? Math.round((lon - 135) * 4) : 0;
+  const c = calc(p.y, p.m, p.d, time, shift), ds = c.d.s;
+  const zod = v('zod') || zodiac(jdn(p.y, p.m, p.d), time);
+  const txt = ['【まとめて診断メモ】'], cards = [];
+  const kv = (rows) => ({ t: 'kv', rows });
+  const tiles = (ts, caption) => ({ t: 'tiles', caption: caption || [], tiles: ts.map((t) => ({ label: t.label ? [t.label] : [], big: t.big || '', name: t.name || '', score: t.score || '', caps: t.caps || [] })) });
+  const small = (s) => ({ t: 'small', s: '※ ' + s });
+  const push = (title, items, lines, note) => { cards.push({ title, tag: '', items: note ? items.concat(small(note)) : items, raw: lines.concat(note ? ['※' + note] : []) }); txt.push('', '■' + title, ...lines); if (note) txt.push('※' + note); };
+  const lines = (rows) => rows.map((r) => r[0] + '：' + r[1]);
+
+  // profile
+  const prof = [];
+  if (v('name')) prof.push(['名前', v('name')]);
+  prof.push(['生年月日', `${p.y}年${p.m}月${p.d}日` + (time ? ' ' + time : '')]);
+  if (v('sex')) prof.push(['性別', v('sex')]);
+  if (plc) prof.push(['出生地', plc]);
+  prof.push(['干支', v('eto') || etoText(c)], ['兄弟構成', v('sib') || '未記入'], ['星座', zod + '：' + ZTR[ZODS.indexOf(zod)]], ['血液型', v('blood') ? v('blood') + '型：' + BL[v('blood')] : '未選択'], ['MBTI', mbtiText(v('mbti'), v('at'))]);
+  push('プロフィール', [kv(prof)], lines(prof));
+
+  // animal
+  const no = c.di + 1, main = ANIMAL[twelve(ds, c.d.b)];
+  const group = ['狼', 'こじか', '猿', '虎', 'たぬき', '子守熊'].includes(main) ? (['狼', '猿', '虎', '子守熊'].includes(main) ? 'EARTH' : 'MOON') : (['黒ひょう', 'ひつじ'].includes(main) ? 'MOON' : 'SUN');
+  const COL = ['イエロー', 'グリーン', 'レッド', 'オレンジ', 'ブラウン', 'ブラック', 'ゴールド', 'シルバー', 'ブルー', 'パープル'];
+  const anRows = [['番号', no + ' / 60'], ['キャラクター', NAMES[c.di]], ['アニマルカラー', COL[ds] + '（日柱の十干：' + S[ds] + '）'], ['カラー付き', COL[ds] + 'の' + NAMES[c.di]], ['12動物', main], ['グループ', group], ['特徴', ATRAIT[main]]];
+  push('60種類 動物占い', [tiles([{ label: 'No.' + no + ' ／ ' + group, big: ANI_EMO[main] || '', name: COL[ds] + 'の' + NAMES[c.di], caps: [ATRAIT[main]] }])], lines(anRows));
+  cards[cards.length - 1].items[0].single = 'light';
+
+  // 5 animals
+  const an = (s) => ANIMAL[twelve(ds, s)];
+  const an5 = [v('a1') || main, v('a2') || an(c.m.b), v('a3') || an(c.y.b), v('a4'), v('a5')], lab5 = ['本質', '表面', '意思決定', '希望', '隠れ'];
+  const pt = (n) => PT[ANIMAL.indexOf(n)];
+  const fa = (n) => { const i = ANIMAL.indexOf(n); return i < 0 ? '未選択' : `${n}：${STG[i]}（${STS[i]}・${PT[i]}点）`; };
+  const five = lab5.map((l, i) => [l, fa(an5[i])]);
+  const gap = pt(an5[0]) - pt(an5[1]), ag = Math.abs(gap);
+  five.push(['本質と表面の差', `${ag}点（${ag >= 7 ? 'ギャップ大' : ag >= 4 ? 'ややギャップあり' : '内外が近い'}）`]);
+  five.push(['読み方', gap < 0 ? '人前では実際より頼もしく、大人びて見られやすい' : gap > 0 ? '控えめに見えても、内側には力や経験を秘めている' : '素の自分と人前の自分がほぼ同じ']);
+  const manual = ['本質', '表面', '意思決定'].filter((_, i) => v('a' + (i + 1)));
+  const note5 = (manual.length ? manual.join('・') + 'は選択した内容です（この3項目の残りは自動計算）。' : '本質・表面・意思決定は自動計算です。') + '希望・隠れは選択した内容です。点数は十二運のエネルギー値（1〜12）で、人生の段階は動物の年齢イメージです。';
+  push('5アニマル', [
+    tiles(lab5.map((l, i) => { const k = ANIMAL.indexOf(an5[i]); return k < 0 ? { label: l, name: '未選択' } : { label: l, big: ANI_EMO[an5[i]] || '', name: an5[i], score: PT[k] + ' / 12', caps: [STG[k] + '・' + STS[k]] }; })),
+    { t: 'arrow', s: '本質と表面の差 ' + ag + '点：' + five[6][1] }
+  ], lines(five), note5);
+
+  // numerology
+  const digits = `${p.y}${String(p.m).padStart(2, '0')}${String(p.d).padStart(2, '0')}`.split('').map(Number);
+  const lp = reduce(sum(digits)), bn = reduce(p.d), att = reduce(reduce(p.m, false) + reduce(p.d, false));
+  const fN = (n) => `${n}：${NUM[n]}`;
+  const num = [['ライフパス', fN(lp)], ['バースデー', fN(bn)], ['アティチュード', fN(att)]];
+  const letters = v('roma').normalize('NFKC').toUpperCase().replace(/[^A-Z]/g, '').split('').filter(Boolean);
+  if (letters.length) {
+    const val = (ch) => (ch.charCodeAt(0) - 65) % 9 + 1, vw = (ch) => 'AEIOU'.includes(ch);
+    num.push(['ディスティニー', fN(reduce(sum(letters.map(val))))]);
+    const so = letters.filter(vw), pe = letters.filter((x) => !vw(x));
+    if (so.length) num.push(['ソウル', fN(reduce(sum(so.map(val))))]);
+    if (pe.length) num.push(['パーソナリティ', fN(reduce(sum(pe.map(val))))]);
+  }
+  push('カバラ数秘術', [tiles(num.map((r) => { const [n, d] = r[1].split('：'); return { label: r[0], big: n, caps: [d] }; }))], lines(num), 'ライフパスは生年月日の全数字を合計。名前ナンバーはA=1〜I=9の対応表で、Yは子音扱いです。');
+
+  // bansho
+  const tenchu = ['戌亥', '申酉', '午未', '辰巳', '寅卯', '子丑'][Math.floor(c.di / 10)] + '天中殺';
+  const en = energy(c), tot = sum(en), mx = Math.max(150, Math.ceil(Math.max(...en) / 50) * 50);
+  const kan = [['年の干支', c.y], ['月の干支', c.m], ['日の干支', c.d]].map(([l, q]) => [l, `${idx60(q) + 1} ${gz(q)}`]);
+  const types = [['ヒツジ', 0], ['キリギリス', 1], ['オオカミ', 3], ['アリ', 4]];
+  const ban = [...POW.map((n, i) => [`${n}（${ELE[i]}）`, String(en[i])]), ['エネルギー指数', String(tot)], ...kan];
+  push('万象学', [
+    tiles([{ label: 'エネルギー指数', big: String(tot), caps: [kan.map((k) => k[0].replace('の干支', '') + ' ' + k[1]).join('　')] }]),
+    { t: 'bars', bars: POW.map((n, i) => ({ label: n + '（' + ELE[i] + '）', v: en[i], note: '' })) },
+    { t: 'svg', html: '<div class="radar">' + radar(types.map((t) => t[0]), types.map((t) => en[t[1]]), mx, '4タイプ') + '</div>' }
+  ], lines(ban).concat(['4タイプ：' + types.map((t) => t[0] + en[t[1]]).join('　')]), '各干（天干と蔵干すべて）の十二運の点数を、年・月・日の3支で合計しています。4タイプのグラフは、ヒツジ＝守備、キリギリス＝表現、オオカミ＝攻撃、アリ＝学習の値です。');
+  cards[cards.length - 1].items[0].single = 'dark';
+
+  // four pillars
+  const cols = [['時柱', c.h], ['日柱', c.d], ['月柱', c.m], ['年柱', c.y]];
+  const info = cols.map(([n, q]) => { if (!q) return [n, '—', '—', '—', '—', '—']; const z = c.zou(q.b); return [n, gz(q), n === '日柱' ? '日主' : TSU[rel(ds, q.s)], S[z], TSU[rel(ds, z)], UN[twelve(ds, q.b)]]; });
+  const extra = [['日主', `${S[ds]}（${ELE[Math.floor(ds / 2)]}の${ds % 2 ? '陰' : '陽'}）`], ['天中殺（空亡）', tenchu]];
+  let note = (time && plc && !lon ? '出生地を認識できなかったため時刻は補正していません（都道府県名か主な市名で入力してください）。' : '') + (shift ? `出生地による補正 ${shift > 0 ? '+' : ''}${shift}分 → 真太陽時 ${c.solar}${c.dsh ? '（日付が変わるため時柱の日干のみ補正）' : ''}。` : '') + `節入りから${c.since}日目で蔵干を選択。日本時間基準、日付は0時で切り替え。`;
+  if (c.edge) note += ' この日は節入り日のため、出生時刻によって月柱（年柱）が変わります。' + (time ? '' : '時刻未入力のため正午で計算しています。');
+  push('四柱推命（命式）', [
+    { t: 'tiles', caption: [], four: true, tiles: info.map((i) => i[1] === '—' ? { label: [i[0]], big: '—', name: '', score: '', caps: ['出生時刻なし'] } : { label: [i[0]], big: i[1][0] + BR + i[1][1], name: i[2], score: '', caps: ['蔵干 ' + i[3] + '（' + i[4] + '）', i[5]] }) },
+    kv(extra),
+    { t: 'svg', html: '<div class="radar">' + ring([c.y, c.m, c.d].map(idx60)) + '<p class="small" style="text-align:center">60干支の円上で、年・月・日の干支を結んだ図</p></div>' }
+  ], info.map((i) => i[1] === '—' ? `${i[0]}：出生時刻未入力` : `${i[0]}：${i[1]}｜通変星 ${i[2]}｜蔵干 ${i[3]}（${i[4]}）｜十二運 ${i[5]}`).concat(lines(extra)), note);
+
+  // kyusei
+  const ks = kstar(c.sy), mi = Math.floor(mod(sunLon(jdn(p.y, p.m, p.d) - .5 + (time ? (+time.split(':')[0] + time.split(':')[1] / 60 - 9) / 24 : .125)) - 315, 360) / 30), kms = kmonth(ks, mi);
+  const kyu = [['本命星', `${KS[ks - 1]}：${KW[ks - 1]}`], ['月命星', `${KS[kms - 1]}：${KW[kms - 1]}`]];
+  push('九星気学', [tiles(kyu.map((r) => { const [a, b] = r[1].split('：'); return { label: r[0], big: a, caps: [b] }; }))], lines(kyu), '年は立春、月は節入りで切り替えています。');
+
+  // shukuyo
+  const lu = lunar(p.y, p.m, p.d);
+  if (lu) {
+    const si = mod(SSTART[lu.m - 1] + lu.d - 1, 27);
+    const sk = [['旧暦', `${lu.leap ? '閏' : ''}${lu.m}月${lu.d}日`], ['本命宿', `${SHUKU[si]}（${SHYOMI[si]}しゅく）`], ['七曜', NANA[si % 7] + '曜']];
+    push('宿曜占星術', [tiles(sk.map((r) => ({ label: r[0], big: r[1].replace(/（.*）/, ''), caps: /（/.test(r[1]) ? [r[1].match(/（(.*)）/)[1]] : [] })))], lines(sk), '旧暦はチャイニーズカレンダーで変換しています。閏月は元の月として数えます。');
+  }
+
+  // lucky
+  const low = en.indexOf(Math.min(...en));
+  const lk = [['誕生石', BIRTHSTONE[p.m - 1]], ['補うとよい五行', `${EN5[low]}（万象学で最も少ない）`], ['色の目安', ECOL[low]], ['方位の目安', EDIR[low]]];
+  push('誕生石・ラッキー', [tiles([{ label: '誕生石', big: BIRTHSTONE[p.m - 1] }, { label: '補うとよい五行', big: EN5[low], caps: ['万象学で最も少ない'] }, { label: '色の目安', name: ECOL[low] }, { label: '方位の目安', big: EDIR[low] }])], lines(lk), '五行の色・方位は一般的な目安です。');
+
+  // this year
+  const nowP = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).split('-').map(Number);
+  const cy = calc(nowP[0], nowP[1], nowP[2], null), yt = TSU[rel(ds, cy.y.s)], yu = UN[twelve(ds, cy.y.b)], pn = reduce(nowP[0] + p.m + p.d);
+  const yr = [['今年の干支', `${gz(cy.y)}年`], ['流年の通変星', `${yt}：${TSUM[yt]}`], ['流年の十二運', `${yu}：${UNM[yu]}`], ['今年の九星', KS[kstar(cy.sy) - 1]], ['数秘の個人年数', `${pn}：${NUM[pn]}`]];
+  push(`今年の運気（${nowP[0]}年）`, [tiles(yr.map((r) => { const [a, b] = r[1].split('：'); return { label: r[0], big: a, caps: b ? [b] : [] }; }))], lines(yr), '今日の日付で計算（立春で年が切り替わります）。');
+
+  // partner
+  const p2 = parseYmd(f.bd2);
+  if (p2) {
+    const c2 = calc(p2.y, p2.m, p2.d, null), d2 = c2.d.s, n1 = v('name') || 'あなた', n2 = v('name2') || 'お相手', k2 = kstar(c2.sy);
+    const lp2 = reduce(sum(`${p2.y}${String(p2.m).padStart(2, '0')}${String(p2.d).padStart(2, '0')}`.split('').map(Number)));
+    const mt = [['お相手', '生まれ：' + `${p2.y}年${p2.m}月${p2.d}日`], ['日主の五行', `${S[ds]}（${EN5[Math.floor(ds / 2)]}）と${S[d2]}（${EN5[Math.floor(d2 / 2)]}）`], ['日主の関係', rel5(Math.floor(ds / 2), Math.floor(d2 / 2), n1, n2)], ['本命星', `${KS[ks - 1]}と${KS[k2 - 1]}`], ['本命星の関係', rel5(KE[ks - 1], KE[k2 - 1], n1, n2)], ['ライフパス', `${lp}と${lp2}${lp === lp2 ? '（同じ数：価値観が近い）' : ''}`], ['動物キャラ', `${NAMES[c.di]}と${NAMES[c2.di]}`]];
+    push(`相性（${n1}と${n2}）`, [kv(mt)], lines(mt), '五行（相生・相剋）による簡易な見方です。動物占いの相性は含みません。');
+  }
+  return { cards, txt: txt.join('\n'), sub: `${p.y}.${String(p.m).padStart(2, '0')}.${String(p.d).padStart(2, '0')}${time ? ' ' + time : ''} · ${zod} · ${main}` };
+}
+
+/* ---------- auto compatibility for 2-4 people ---------- */
+function personCore(m) {
+  const f = m && m.f; const p = f && parseYmd(f.bd); if (!p) return null;
+  const c = calc(p.y, p.m, p.d, f.bt || '');
+  const lp = reduce(sum(`${p.y}${String(p.m).padStart(2, '0')}${String(p.d).padStart(2, '0')}`.split('').map(Number)));
+  const ks = kstar(c.sy), main = ANIMAL[twelve(c.d.s, c.d.b)];
+  const group = ['狼', 'こじか', '猿', '虎', 'たぬき', '子守熊'].includes(main) ? (['狼', '猿', '虎', '子守熊'].includes(main) ? 'EARTH' : 'MOON') : (['黒ひょう', 'ひつじ'].includes(main) ? 'MOON' : 'SUN');
+  return { name: m.name || '?', ds: c.d.s, ks, lp, chara: NAMES[c.di], main, group, zod: (f.zod || zodiac(jdn(p.y, p.m, p.d), f.bt)), tenchu: ['戌亥', '申酉', '午未', '辰巳', '寅卯', '子丑'][Math.floor(c.di / 10)] };
+}
+const mRole = (r, m) => (r && r.roles && r.roles[m.id]) || m.role || '';
+const mName = (r, m) => (m.name || '?') + (mRole(r, m) ? '（' + mRole(r, m) + '）' : '');
+function matchCards(r) {
+  const ms = (r.members || []).map(recById).filter(Boolean);
+  if (ms.length < 2) return null;
+  const cs = ms.map(personCore), cards = [], txt = ['【かんたん相性（自動計算）】'];
+  const missing = ms.filter((m, i) => !cs[i]).map((m) => m.name);
+  cards.push({ title: 'メンバー', tag: '', raw: [], items: [{ t: 'tiles', caption: [], tiles: ms.map((m, i) => ({ label: [mName(r, m)], big: cs[i] ? (ANI_EMO[cs[i].main] || '') : '？', name: cs[i] ? S[cs[i].ds] + '・' + KS[cs[i].ks - 1] : '生年月日なし', score: '', caps: cs[i] ? [cs[i].zod + '・LP' + cs[i].lp + '・' + cs[i].group] : ['入力を編集で記入できます'] })) }].concat(missing.length ? [{ t: 'small', s: '※ ' + missing.join('、') + 'さんは生年月日が未記入のため、自動計算の相性に入っていません。' }] : []) });
+  for (let i = 0; i < ms.length; i++) for (let j = i + 1; j < ms.length; j++) {
+    const a = cs[i], b = cs[j]; if (!a || !b) continue;
+    const ea = Math.floor(a.ds / 2), eb = Math.floor(b.ds / 2);
+    const rows = [['日主', `${S[a.ds]}（${EN5[ea]}）× ${S[b.ds]}（${EN5[eb]}）`], ['日主の関係', rel5(ea, eb, a.name, b.name)], ['本命星', `${KS[a.ks - 1]} × ${KS[b.ks - 1]}`], ['本命星の関係', rel5(KE[a.ks - 1], KE[b.ks - 1], a.name, b.name)], ['ライフパス', `${a.lp} × ${b.lp}${a.lp === b.lp ? '（同じ数：価値観が近い）' : ''}`], ['動物', `${a.chara}（${a.group}）× ${b.chara}（${b.group}）${a.group === b.group ? '：同じグループ' : ''}`], ['星座', `${a.zod} × ${b.zod}`]];
+    cards.push({ title: `${a.name} × ${b.name}`, tag: '', raw: [], items: [{ t: 'kv', rows }] });
+    txt.push('', `■${a.name} × ${b.name}`, ...rows.map((x) => x[0] + '：' + x[1]));
+  }
+  cards.push({ title: '', tag: '', raw: [], items: [{ t: 'small', s: '※ 五行（相生・相剋）などによる簡易な見方です。詳しい相性は「AI分析」で。' }] });
+  return { cards, txt: txt.join('\n'), sub: ms.map((m) => m.name).join(' × ') };
+}
+/* ---------- app ---------- */
+const ST = { recs: [], col: null, local: false, ready: false };
+function lsGet() { try { return JSON.parse(localStorage.getItem('uranai-recs') || '[]'); } catch (e) { return []; } }
+function lsSet() { try { localStorage.setItem('uranai-recs', JSON.stringify(ST.recs)); } catch (e) {} }
+function useLocal() { ST.local = true; ST.recs = lsGet(); ST.ready = true; render(); }
+async function initStore() {
+  const timer = setTimeout(() => { if (!ST.ready) useLocal(); }, 10000);
+  try {
+    const db = await claude.use('db'); const user = await claude.use('user');
+    const uid = user ? await user.id() : null;
+    if (!db || !uid) throw new Error('no db');
+    ST.col = db.collection('data/users/' + uid);
+    ST.col.onSnapshot((snap) => {
+      clearTimeout(timer);
+      ST.recs = snap.docs.map((d) => ({ ...d.data(), id: d.id }));
+      ST.ready = true; ST.local = false;
+      if (!['form', 'paste', 'match-edit'].includes(route.v) && !AI.busy) render();
+    }, () => { clearTimeout(timer); useLocal(); });
+  } catch (e) { clearTimeout(timer); useLocal(); }
+}
+async function saveRec(r) {
+  r.updatedAt = Date.now();
+  const body = JSON.parse(JSON.stringify(r)); delete body.id;
+  if (ST.col && !ST.local) await ST.col.doc(r.id).set(body);
+  const i = ST.recs.findIndex((x) => x.id === r.id);
+  if (i >= 0) ST.recs[i] = r; else ST.recs.push(r);
+  if (ST.local) lsSet();
+}
+async function delRec(id) { if (ST.col && !ST.local) await ST.col.doc(id).delete(); ST.recs = ST.recs.filter((x) => x.id !== id); if (ST.local) lsSet(); }
+const newId = () => 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const recById = (id) => ST.recs.find((r) => r.id === id);
+
+let tt;
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.remove('hide'); clearTimeout(tt); tt = setTimeout(() => el.classList.add('hide'), 2600); }
+async function copyText(t, label) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(t); ok = true; } catch (e) {
+    try { const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch (e2) {}
+  }
+  toast(ok ? (label || 'テキスト') + 'をコピーしました' : 'コピーできませんでした。長押しで選んでコピーしてください');
+}
+
+/* ---------- prompts ---------- */
+const RULES = `【出力ルール】アプリで自動デザインするため、必ずこの書き方で返してください
+■ 文章
+- Markdown。1行目「# タイトル」（人物をひとことで表す）、2行目「### サブタイトル」
+- 大きな章は「## 1. 見出し」と番号つき。章の中のカードは「### 見出し」
+- 箇条書きは「- 」、順番のあるポイントは「1. **見出し**：本文」
+- 表は Markdown の表（| A | B |）。相性などの評価は ◎ ○ △ ★ のどれか1文字だけのセルにする
+- カードの結論は「→ 」で始まる1行。補足・注意は「※ 」で始まる行
+- 元のメモにない視点を加えた見出しの末尾に [AI追加]、メモの計算を直した見出しに [訂正]
+■ 図解（コードブロックで書くと図になります。1行1項目、項目は | で区切る）
+\`\`\`tiles
+ラベル | 大きい文字 | 名前 | 説明
+\`\`\`
+（数字・星・干支・動物などを大きく見せるカード。2〜6枚）
+\`\`\`steps
+STEP 1 感性 | 何かを感じ取る | 関係する占術
+\`\`\`
+\`\`\`bars
+木 | 78 | 26.4%
+\`\`\`
+（数値の棒グラフ）
+\`\`\`radar
+愛情 | 5 | 5
+\`\`\`
+（ラベル | 値 | 最大値。3項目以上のレーダーチャート）
+\`\`\`layers
+外から見たR | 華やかで頼もしい
+最深部のR | 自分の意志を貫きたい
+\`\`\`
+（外側から内側へ重なる構造図。上が外側）
+\`\`\`compare
+一見すると | その実態
+感情的 | 感情をきっかけに深く分析する
+\`\`\`
+（1行目が列見出しの対比図。2〜3列）
+\`\`\`flow
+相手を理解する → 矛盾に気づく → 改善を考える → 見限る
+\`\`\`
+（流れ図。ぐるっと回る関係は flow の代わりに cycle）
+\`\`\`stack
+R | 守備:78 | 表現:26 | 魅力:136 | 攻撃:22 | 学習:34
+U | 守備:0 | 表現:113 | 魅力:85 | 攻撃:62 | 学習:0
+\`\`\`
+（人ごとの内訳を積み上げ棒で比べる。1行1人、項目:数値）
+\`\`\`cells
+# 年干 | 年支 | 月干 | 月支 | 日干 | 日支
+R | 戊:陽 | 辰:陽 | 己:陰 | 未:陰 | 庚:陽 | 辰:陽
+\`\`\`
+（干支などの文字を色分けで並べる表。文字:分類。分類は 陽・陰 や 木・火・土・金・水）
+\`\`\`relation
+R・庚金（保護・教育） -> P・甲木（自立・成長） | 金剋木
+R（母） <-> U（父） | 同じ庚の同志
+\`\`\`
+（人や要素の関係を矢印で。1行1本。A -> B か A <-> B、| のあとに関係名）
+\`\`\`concept
+PERSONALITY CONCEPT | ひとことで表す言葉 | | 短い説明
+\`\`\`
+（締めくくりの大きな1枚）`;
+const DEPTH = `【分量と深さ】
+- 1章あたり1,000〜1,500字。ひとつの章に図解を1〜3個入れる
+- 書き方の基本は「データ → 見解」。まず数値や干支などの元データを図解で見せ（stack・cells・bars・tiles・relation など）、そのすぐ後に「図から何が読めるか」を2〜4文のやさしい言葉で書く。「なんと〜なのよ」のように、気づきを1つはっきり言う
+- 人どうしを比べるときは、同じ項目を並べた図（stack や cells）を使う
+- 専門用語は初めて出るときに短く言いかえる（例：日主＝その人の中心になる性質、相剋＝一方が他方を抑える関係）
+- 専門用語を箇条書きで並べるだけの説明はしない。1項目ごとに「何がある → だからどうなる → 日常ではこう表れる」まで書く
+- 文章はです・ます調か、やわらかい語りかけ。むずかしい漢語を続けない
+- データに【本人が知りたいこと】や【補足】があれば、関係する章でその視点に触れ、最後の章で「知りたいことへの答え」をはっきり書く
+- 占術ごとに「データの意味 → この人への表れ方 → ほかの占術とのつながり」まで掘り下げる
+- 断定しすぎず、占いは性格や未来を決めるものではないという姿勢で、やわらかく語りかける文体で書く
+- 同じ四柱推命を起源とする診断（動物占い・万象学など）は、独立した証拠として重複評価しない`;
+const P_CH = [
+  '全体構造（外側→最深部を layers で）',
+  '基本プロフィール・MBTI（表、MBTIの各文字を tiles で）',
+  '動物占い・5アニマル（キャラクターを tiles、5アニマルの点数を tiles、強みと負荷の表、本質と表面の差を compare）',
+  'カバラ数秘術（3つの数を tiles、組み合わせの意味）',
+  '万象学・エネルギー分析（総エネルギーを tiles、五行を bars、日干基準の五本能との比較表、4タイプを tiles）',
+  '四柱推命（年・月・日・時柱を tiles、日主の象意、通変星の表、十二運、天中殺）',
+  '九星気学（本命星・月命星を tiles と関係）',
+  '宿曜占星術（本命宿を tiles、外側と内側の compare）',
+  '誕生石・補う五行（tiles）',
+  '全項目から導き出す総合人物像（性質を4〜5個、steps や compare を使う）',
+  '強みと弱み（同じ資質の表と裏の表、ストレスがたまる過程を flow）',
+  '仕事・家庭・人間関係（tiles）',
+  '今年と来年の運気（流年の通変星・十二運・個人年を tiles、年の流れを flow）',
+  '最終総合診断（一見するとと実態の compare、幸福の条件を radar、ひとことで表す concept）',
+  '診断メモの精度について（計算を確認し、誤りがあれば表で訂正）'];
+const M_CH = [
+  '全体の構図（それぞれの役割を tiles、関係を relation で。干支の陰陽を cells で並べて家族の傾向を見る）',
+  'ペアごとの相性（ペアごとに ### カードを分け、占術ごとの評価表 ◎○△★、ポイント、注意点）',
+  '五行・九星のつながり（日主の五行の関係を relation で、循環を cycle で）',
+  '数秘のつながり（tiles）',
+  '万象学のエネルギー配分（ひとりずつの内訳を stack で比べ、合計を表で）',
+  'グループの鍵（flow で関わり方のコツ）',
+  '年運のずれと天中殺のスケジュール（表）',
+  '付き合い方の取扱説明書（ひとりずつ ### カード）',
+  '計算の確認（誤りがあれば表で訂正）'];
+const P_PARTS = [[0, 5], [5, 10], [10, 15]], M_PARTS = [[0, 3], [3, 6], [6, 9]];
+function aiPlan(r) { return r.kind === 'match' ? { ch: M_CH, parts: M_PARTS } : { ch: P_CH, parts: P_PARTS }; }
+function aiData(r) {
+  if (r.kind !== 'match') { const q = r.f && String(r.f.ask || '').trim(); return (r.memo || '') + (q ? `\n\n【本人が知りたいこと】\n${q}` : ''); }
+  const ms = (r.members || []).map(recById).filter(Boolean);
+  return ms.map((m) => `【${mName(r, m)}】\n${m.memo || (m.analysis ? '（診断メモなし。以下はこの人の分析の要約）\n' + String(m.analysis).slice(0, 3000) : '（情報なし）')}`).join('\n\n') + (r.note ? `\n\n【補足】\n${r.note}` : '');
+}
+function aiPrompt(r, k, done) {
+  const { ch, parts } = aiPlan(r), [a, b] = parts[k], isM = r.kind === 'match';
+  const n = isM ? ((r.members || []).length + '人の相性') : 'この人物';
+  const toc = ch.map((c, i) => `${i + 1}. ${c}`).join('\n');
+  const heads = String(done || '').split('\n').filter((l) => /^#{1,3}\s/.test(l)).slice(0, 80).join('\n');
+  return `あなたは東洋・西洋の占術に詳しい鑑定士です。以下のデータをもとに、${n}を全項目、細かく分析しています。分析は全${ch.length}章を${parts.length}回に分けて書いており、今回は${k + 1}回目です。
+
+【全体の章立て】
+${toc}
+
+【今回書く範囲】
+第${a + 1}章〜第${b}章だけを書いてください。${k === 0 ? '最初に「# タイトル」と「### サブタイトル」を1行ずつ書いてから、第1章を始めてください。' : 'タイトルは書かず、「## ' + (a + 1) + '. 」の章見出しから始めてください。'}ほかの章は書かないでください。
+${heads ? `\n【ここまでに書いた見出し（内容が重ならないように）】\n${heads}\n` : ''}
+${DEPTH}
+
+${RULES}
+
+【データ】
+${aiData(r)}`;
+}
+
+function fullPrompt(r) {
+  const { ch } = aiPlan(r), isM = r.kind === 'match';
+  return `あなたは東洋・西洋の占術に詳しい鑑定士です。以下のデータをもとに、${isM ? (r.members || []).length + '人の相性' : 'この人物'}を全項目、細かく分析してください。最初に「# タイトル」と「### サブタイトル」を1行ずつ書いてください。
+
+【章立て】
+${ch.map((c, i) => `${i + 1}. ${c}`).join('\n')}
+
+${DEPTH}
+
+${RULES}
+
+【データ】
+${aiData(r)}`;
+}
+
+/* ---------- AI (in parts, saved after each part) ---------- */
+const AI = { busy: false, ctl: null, text: '', rid: null, err: '', part: 0, total: 0, wake: null };
+let SAMPLE = null;
+async function keepAwake(on) {
+  try { if (on && navigator.wakeLock && !AI.wake) AI.wake = await navigator.wakeLock.request('screen'); if (!on && AI.wake) { await AI.wake.release(); AI.wake = null; } } catch (e) { AI.wake = null; }
+}
+async function runAI(r, resume) {
+  if (!SAMPLE) return toast('この表示ではAI分析を使えません。「分析文を貼り付け」をお使いください');
+  if (AI.busy) return;
+  const { parts } = aiPlan(r);
+  let rec = recById(r.id) || r;
+  let start = resume && rec.aiNext > 0 && rec.aiNext < parts.length ? rec.aiNext : 0;
+  let acc = start ? String(rec.analysis || '') : '';
+  Object.assign(AI, { busy: true, ctl: new AbortController(), text: '', rid: r.id, err: '', part: start, total: parts.length });
+  keepAwake(true); render();
+  for (let k = start; k < parts.length; k++) {
+    AI.part = k; AI.text = '';
+    const lp = $('#aiPart'); if (lp) lp.textContent = (k + 1) + ' / ' + parts.length;
+    try {
+      const res = await SAMPLE(aiPrompt(rec, k, acc), { signal: AI.ctl.signal, cache: false, onText: ({ text }) => { AI.text = text; const pre = $('#aiLive'); if (pre) pre.textContent = text.slice(-900); const n = $('#aiCount'); if (n) n.textContent = (acc.length + text.length).toLocaleString() + '文字'; } });
+      let t = res.text.trim();
+      if (k > 0) t = t.replace(/^#\s[^\n]*\n+(###\s[^\n]*\n+)?/, '');
+      acc = (acc ? acc.trim() + '\n\n---\n\n' : '') + t;
+      rec = recById(r.id) || rec;
+      Object.assign(rec, { analysis: acc, title: parseMd(acc).title || rec.title || '', stale: false, aiAt: Date.now(), aiNext: k + 1 < parts.length ? k + 1 : 0 });
+      try { await saveRec(rec); } catch (e) {}
+    } catch (e) {
+      const code = e && e.code;
+      AI.busy = false; keepAwake(false);
+      if (code === 'cancelled') { AI.err = acc ? '途中で止めました。ここまでの分析は保存済みです。「続きから分析する」で再開できます。' : ''; if (!acc) toast('AI分析を止めました'); }
+      else AI.err = ({ not_granted: 'AIの利用が許可されませんでした。「分析文を貼り付け」でも記録できます。', sampling_disabled: 'このアカウントではAI分析を使えません。', rate_limited: e.reason === 'usage_limit' ? 'Claudeの利用上限に達しました。時間をおいて「続きから分析する」を押してください。' : '混み合っています。少し時間をおいて「続きから分析する」を押してください。', session_expired: 'もう一度サインインしてください。', bad_key: 'APIキーが正しくないか、使えない状態です。ホームの「AIの設定」を確認してください。', refused: 'この内容では分析できませんでした。' }[code] || ('第' + (k + 1) + '回目の分析が途中で止まりました' + (document.hidden ? '（画面を離れたため）' : '') + '。' + (acc ? 'ここまでの分析は保存済みです。' : '') + '「続きから分析する」で再開できます。'));
+      if (code === 'not_granted' || code === 'sampling_disabled') SAMPLE = null;
+      rec = recById(r.id) || rec;
+      if (acc && rec.aiNext !== k) { rec.aiNext = k; try { await saveRec(rec); } catch (x) {} }
+      else if (!acc) { rec.aiNext = 0; }
+      return render();
+    }
+  }
+  AI.busy = false; keepAwake(false);
+  toast('AI分析が完成しました'); render();
+}
+
+/* ---------- views ---------- */
+let route = { v: 'home' }, filter = 'all', q = '';
+function go(r) { route = r; render(); window.scrollTo(0, 0); }
+const LOGO = '<span class="mini" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 44 44"><rect x="6" y="10" width="32" height="28" rx="5" fill="#8FCBD3" stroke="#2E3354" stroke-width="2.5"/><path d="M22 4l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="#FFF2C2" stroke="#2E3354" stroke-width="2.2" stroke-linejoin="round"/></svg></span>';
+function barHtml() {
+  const v = route.v, r = v === 'view' ? recById(route.id) : route.draft;
+  let back = '', title = 'URANAI', sub = '占いノート · 記入 → AI診断 → 記録', right = '';
+  if (v === 'form') { back = backBtn(r && r.createdAt ? 'to-view' : 'home'); sub = r && r.createdAt ? '入力を編集' : '新しく診断'; right = '<button type="button" class="ib" data-act="form-reset" aria-label="入力をリセット"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2E3354" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>'; }
+  else if (v === 'paste') { back = backBtn(r && (r.createdAt || r.f) ? 'to-view' : 'home'); sub = '分析文を記録'; }
+  else if (v === 'match-edit') { back = backBtn(r && r.createdAt ? 'to-view' : 'home'); sub = r && r.createdAt ? '相性を編集' : '相性を作る'; }
+  else if (v === 'view' && r) { back = backBtn('home'); sub = fullName(r); right = '<button type="button" class="eb" data-act="edit">' + (r.kind === 'person' ? '入力を編集' : '相性を編集') + '</button>'; }
+  return '<div>' + back + (back ? '' : LOGO) + '<span class="bt"><b>' + title + '</b><small>' + esc(sub) + '</small></span>' + right + '</div>';
+}
+function render() {
+  CARDS = []; gid = 0;
+  const bar = $('#bar'); if (bar) bar.innerHTML = barHtml();
+  const v = $('#view');
+  if (!ST.ready) { v.innerHTML = '<p class="note-s">読み込み中…</p>'; return; }
+  if (route.v === 'form') { v.innerHTML = formHtml(); fillForm(); return; }
+  if (route.v === 'paste') { v.innerHTML = pasteHtml(); return; }
+  if (route.v === 'match-edit') { v.innerHTML = matchEditHtml(); return; }
+  if (route.v === 'view') { const r = recById(route.id); if (!r) { route = { v: 'home' }; return render(); } v.innerHTML = viewHtml(r); tocInsert(); return; }
+  v.innerHTML = homeHtml();
+}
+function avatar(r, size) { return '<span class="av" style="background:' + esc(r.color || COLORS[0]) + (size ? ';width:' + size + 'px;height:' + size + 'px' : '') + '">' + esc((r.name || '?').slice(0, 1)) + '</span>'; }
+const fullName = (r) => r.kind === 'match' ? (r.name || '相性') : (r.name || '名前なし') + (r.role ? '（' + r.role + '）' : '');
+const memberNames = (r) => (r.members || []).map((id) => (recById(id) || {}).name || '?').join(' × ');
+const backBtn = (act) => `<button type="button" class="ib" data-act="${act}" aria-label="戻る">${ICON_BACK}</button>`;
+
+function toTop() {
+  try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+  try { document.scrollingElement.scrollTop = 0; document.body.scrollTop = 0; } catch (e) {}
+  try { const a = $('#topAnchor'); if (a) a.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+}
+function settingsHtml() {
+  let key = '', model = 'claude-sonnet-5-5'; try { key = localStorage.getItem('uranai-api-key') || ''; model = localStorage.getItem('uranai-model') || model; } catch (e) {}
+  return `<details class="card redo"${key ? '' : ' open'}><summary>AIの設定（${key ? 'APIキー設定済み' : 'APIキー未設定'}）</summary>
+   <p class="note-s">このページをClaudeの外で使うときは、AI分析に Anthropic の APIキーを使います。キーはこの端末のブラウザの中だけに保存され、分析のたびに Anthropic に直接送られます。料金はキーのアカウントにかかります。キーは console.anthropic.com で作れます。</p>
+   <label class="f">APIキー<input id="apiKey" type="password" autocomplete="off" value="${esc(key)}" placeholder="sk-ant-..."></label>
+   <label class="f">モデル<select id="apiModel">${[['claude-sonnet-5-5', 'Sonnet（標準・おすすめ）'], ['claude-opus-5-5', 'Opus（いちばん深い・高め）'], ['claude-haiku-5-5', 'Haiku（速い・安い）']].map((m) => `<option value="${m[0]}"${m[0] === model ? ' selected' : ''}>${m[1]}</option>`).join('')}</select></label>
+   <div class="row2"><button class="btn dark" data-act="key-save">保存</button><button class="btn" data-act="key-del">キーを消す</button></div>
+  </details>`;
+}
+const SEL = { on: false, ids: [], armed: false };
+function selBar(list) {
+  const n = SEL.ids.length, inMatch = ST.recs.filter((m) => m.kind === 'match' && !SEL.ids.includes(m.id) && (m.members || []).some((id) => SEL.ids.includes(id))).length;
+  return `<div class="selbar"><div class="row2"><button class="btn" data-act="sel-all">${list.every((r) => SEL.ids.includes(r.id)) ? '全部はずす' : '表示中を全部選ぶ'}</button><button class="btn ${SEL.armed ? 'warn' : 'dark'}" data-act="sel-del" ${n ? '' : 'disabled'}>${SEL.armed ? '本当に' + n + '件削除' : '選んだ' + n + '件を削除'}</button></div>${SEL.armed && inMatch ? '<p class="note-s">※ 選んだ人が入っている相性（' + inMatch + '件）からは、その人がはずれます。</p>' : ''}${SEL.armed ? '<p class="note-s">削除すると元に戻せません。</p>' : ''}</div>`;
+}
+function homeHtml() {
+  const list = ST.recs.slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).filter((r) => (filter === 'all' || r.kind === filter) && (!q || (fullName(r) + ' ' + (r.title || '')).includes(q)));
+  const cnt = (k) => k === 'all' ? ST.recs.length : ST.recs.filter((r) => r.kind === k).length;
+  const sub = (r) => r.kind === 'match' ? memberNames(r) : (r.title || (r.f && r.f.bd ? r.f.bd.replace(/-/g, '.') + (r.analysis ? '' : ' · AI分析まだ') : (r.analysis ? '分析文あり' : '分析はまだありません')));
+  return `<div class="form">
+  <button class="btn dark big" data-act="new-diag">＋ 新しく診断する</button>
+  <div class="row2"><button class="btn" data-act="new-paste">分析文だけ記録</button><button class="btn" data-act="new-match">相性を作る</button></div>
+  ${ST.local ? (window.URANAI_STANDALONE ? '<p class="note-s">※ 記録はこの端末のブラウザの中に保存されます。機種変更やブラウザのデータ削除の前に、下の「データのバックアップ」で書き出しておいてください。</p>' : '<p class="note-s">※ この表示ではクラウドに保存できないため、このブラウザの中だけに保存します。</p>') : ''}
+  <div class="libh"><p class="lbl" style="margin:0;flex:1">LIBRARY <span>ライブラリ</span></p>${ST.recs.length ? `<button class="chip" data-act="sel-toggle" aria-pressed="${SEL.on}">${SEL.on ? '選択をやめる' : '選んで削除'}</button>` : ''}</div>
+  <div class="chips" role="group" aria-label="絞り込み">${[['all', 'すべて'], ['person', '個人'], ['match', '相性']].map((f) => `<button class="chip" data-filter="${f[0]}" aria-pressed="${filter === f[0]}">${f[1]} <span style="color:var(--mute)">${cnt(f[0])}</span></button>`).join('')}</div>
+  ${ST.recs.length > 4 ? `<label class="f"><span class="hide">検索</span><input id="q" type="search" placeholder="名前で探す" value="${esc(q)}"></label>` : ''}
+  ${ST.recs.length ? `<div class="list">${list.map((r) => `<button class="item${SEL.on && SEL.ids.includes(r.id) ? ' picked' : ''}" ${SEL.on ? 'data-pick' : 'data-open'}="${esc(r.id)}" ${SEL.on ? 'aria-pressed="' + SEL.ids.includes(r.id) + '"' : ''}>${SEL.on ? '<span class="cb" aria-hidden="true">' + (SEL.ids.includes(r.id) ? '✓' : '') + '</span>' : ''}${r.kind === 'match' ? '<span class="av" style="background:#fff;font-size:13px">' + (r.members || []).length + '人</span>' : avatar(r)}<span style="flex:1"><b>${esc(fullName(r))}</b><small>${esc(sub(r))}</small></span><span class="kind" style="background:${r.kind === 'match' ? 'var(--teal)' : 'var(--pink)'}">${r.kind === 'match' ? '相性' : '個人'}</span></button>`).join('') || '<p class="note-s">見つかりませんでした。</p>'}</div>${SEL.on ? selBar(list) : ''}` :
+  `<div class="empty"><b style="font-size:17px">使い方</b>
+   <div class="step"><span class="num" style="background:var(--cream)">1</span><span><b>記入する</b>：生年月日などを入れて「診断する」。動物占い・数秘・命式などを自動で計算します</span></div>
+   <div class="step"><span class="num" style="background:var(--pink)">2</span><span><b>AIで診断</b>：ボタンひとつで全項目をAIが分析。ほかのAIの分析文を貼り付けてもOK</span></div>
+   <div class="step"><span class="num" style="background:var(--teal)">3</span><span><b>記録・書き出し</b>：自動で保存。画像・PDF・テキストで書き出せます</span></div></div>`}
+  ${window.URANAI_STANDALONE ? settingsHtml() : ''}
+  <details class="card redo"><summary>データのバックアップ・引っ越し</summary>
+   <p class="note-s">記録をまとめて1つのファイルに保存したり、そのファイルから読み込んだりできます。Claude版とGitHub版の間でデータを移すときにも使えます。</p>
+   <div class="row2"><button class="btn" data-act="bk-save">ファイルに書き出す</button><label class="btn" style="cursor:pointer">読み込む<input type="file" id="bkFile" accept=".json,application/json" style="display:none"></label></div>
+  </details>
+  </div>`;
+}
+
+/* --- diagnosis form (SHINDAN) --- */
+const opt = (list, first, cur) => `<option value="">${first || '未選択'}</option>` + list.map((x) => `<option value="${esc(x[0])}"${String(cur || '') === String(x[0]) ? ' selected' : ''}>${esc(x[1])}</option>`).join('');
+function formHtml() {
+  const f = route.draft.f, r = route.draft;
+  const sel = (id, list, first) => `<select id="${id}" name="${id}">${opt(list, first, f[id])}</select>`;
+  const inp = (id, attrs) => `<input id="${id}" name="${id}" value="${esc(f[id] || '')}" ${attrs || ''}>`;
+  return `<form class="form" id="df" novalidate>
+  <div><p class="lbl" style="margin:0">SHINDAN <span>まとめて診断</span></p><b>${r.createdAt ? '入力を編集' : '新しく診断'}</b></div>
+  <p class="lbl">PROFILE <span>基本情報</span></p>
+  <div class="panel">
+   <div class="row2"><label class="f">お名前・ニックネーム <small>任意</small>${inp('name', 'autocomplete="off"')}</label><label class="f">関係 <small>任意</small>${inp('role', 'placeholder="母"')}</label></div>
+   <div class="f">色<div class="sw">${COLORS.map((c) => `<button type="button" data-color="${c}" aria-pressed="${(r.color || COLORS[0]) === c}" style="background:${c}" aria-label="色"></button>`).join('')}</div></div>
+   <label class="f">生年月日 <small>必須（1900〜2099年）</small>${inp('bd', 'type="date" min="1900-01-01" max="2099-12-31"')}</label>
+   <div class="row2"><label class="f">出生時刻 <small>任意・時柱用</small>${inp('bt', 'type="time"')}</label><label class="f">性別 <small>任意</small>${sel('sex', [['女性', '女性'], ['男性', '男性'], ['その他', 'その他']])}</label></div>
+   <label class="f">出生地 <small>任意・出生時刻と合わせて時柱を真太陽時で補正</small>${inp('place', 'list="placelist" autocomplete="off" placeholder="例：東京都、福岡県、名古屋市"')}</label>
+   <datalist id="placelist">${PREF.map((x) => `<option value="${x[0]}">`).join('')}</datalist>
+   <label class="f">ローマ字氏名 <small>任意・数秘の名前ナンバー用（例 HANAKO YAMADA）</small>${inp('roma', 'autocomplete="off" autocapitalize="characters"')}</label>
+  </div>
+  <p class="lbl">THEME <span>占いたいこと</span></p>
+  <div class="panel">
+   <label class="f">知りたいこと・相談 <small>任意・未記入なら全体を分析します</small><textarea id="ask" name="ask" rows="3" style="min-height:90px" placeholder="例：転職を考えている。今年動くべき？／子育てで気をつけること">${esc(f.ask || '')}</textarea></label>
+  </div>
+  <p class="lbl">SELECT <span>選ぶ項目</span></p>
+  <div class="panel">
+   <div class="row2" style="grid-template-columns:3fr 2fr"><label class="f">MBTI${sel('mbti', Object.keys(MB).map((k) => [k, k + '（' + MB[k].split('：')[0] + '）']))}</label><label class="f">A / T${sel('at', [['A', 'A（自己主張型）'], ['T', 'T（激動型）']])}</label></div>
+   <label class="f">血液型${sel('blood', Object.keys(BL).map((k) => [k, k + '型']))}</label>
+   <label class="f">星座 <small>生年月日から自動で入ります（変更可）</small>${sel('zod', ZODS.map((z) => [z, z]))}</label>
+  </div>
+  <p class="lbl">FREE <span>記入欄</span></p>
+  <div class="panel">
+   <label class="f">兄弟構成${inp('sib', 'placeholder="例：2人兄妹の長女"')}</label>
+   <label class="f">干支 <small>自動で入ります（立春区切り・変更可）</small>${inp('eto', 'placeholder="生年月日を入れると自動で入ります"')}</label>
+  </div>
+  <p class="lbl">MATCH <span>かんたん相性（任意）</span></p>
+  <div class="panel">
+   <p class="note-s">2人目の生年月日を入れると、診断結果に簡単な相性が加わります。3〜4人の詳しい相性は「相性を作る」から。</p>
+   <label class="f">お相手の名前 <small>任意</small>${inp('name2', 'autocomplete="off"')}</label>
+   <label class="f">お相手の生年月日${inp('bd2', 'type="date" min="1900-01-01" max="2099-12-31"')}</label>
+   <button type="button" class="btn ghost" data-act="clear-partner">お相手の入力を消す</button>
+  </div>
+  <p class="lbl">5 ANIMALS <span>5アニマル</span></p>
+  <div class="panel">
+   <p class="note-s">本質・表面・意思決定は「自動計算」のままでOK。希望・隠れは調べた結果を選んでください。違う結果をお持ちなら、どの項目も選び直せます。</p>
+   <div class="row2">${['本質', '表面', '意思決定', '希望', '隠れ'].map((l, i) => `<label class="f">${l}${sel('a' + (i + 1), ANIMAL.map((z) => [z, z]), i < 3 ? '自動計算' : '未選択')}</label>`).join('')}</div>
+  </div>
+  <p class="err hide" id="err" role="alert"></p>
+  <button class="btn dark big" type="submit">診断する</button>
+  ${prevPeople(r)}
+  </form>`;
+}
+function prevPeople(r) {
+  const ps = ST.recs.filter((x) => x.kind === 'person' && x.id !== r.id && x.f && x.f.bd).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  if (!ps.length) return '';
+  return `<p class="lbl" style="margin-top:14px">HISTORY <span>前に診断した人</span></p>
+  <div class="panel"><p class="note-s">タップすると、その人の入力内容（名前・生年月日・MBTI・5アニマルなど）をこのフォームに反映します。反映したあとに書きかえてから「診断する」を押してください。</p>
+  <div class="list">${ps.map((p) => `<button type="button" class="item" data-fill="${esc(p.id)}">${avatar(p)}<span style="flex:1"><b>${esc(fullName(p))}</b><small>${esc([p.f.bd.replace(/-/g, '.'), p.f.bt, p.f.mbti && (p.f.mbti + (p.f.at ? '-' + p.f.at : '')), p.f.blood && p.f.blood + '型'].filter(Boolean).join(' · '))}</small></span><span class="kind" style="background:var(--cream)">反映</span></button>`).join('')}</div></div>`;
+}
+let etoTouched = false;
+function fillForm() { etoTouched = !!route.draft.f.eto; }
+function readDiagForm() { const f = route.draft.f; FIELD_KEYS.forEach((k) => { const el = $('#' + k); if (el) f[k] = el.value; }); return f; }
+function autofill() {
+  const f = readDiagForm(); if (!parseYmd(f.bd)) { if (!etoTouched) $('#eto').value = ''; return; }
+  $('#zod').value = autoZod(f); if (!etoTouched) $('#eto').value = autoEto(f);
+}
+
+/* --- paste-only record --- */
+function pasteHtml() {
+  const r = route.draft;
+  return `<form class="form" id="pf" novalidate>
+  <div><p class="lbl" style="margin:0">PASTE <span>分析文を記録</span></p><b>${esc(r.f ? fullName(r) + ' の分析文' : (r.createdAt ? '編集' : '分析文だけ記録'))}</b></div>
+  ${r.f || r.kind === 'match' ? '' : `<div class="panel"><div class="row2"><label class="f">名前・ニックネーム<input name="name" value="${esc(r.name || '')}" placeholder="R"></label><label class="f">関係（任意）<input name="role" value="${esc(r.role || '')}" placeholder="母"></label></div>
+   <div class="f">色<div class="sw">${COLORS.map((c) => `<button type="button" data-color="${c}" aria-pressed="${(r.color || COLORS[0]) === c}" style="background:${c}" aria-label="色"></button>`).join('')}</div></div></div>`}
+  <div class="panel">
+  <label class="f">分析文（ほかのAIなどから返ってきた文章をそのまま貼り付け）<textarea name="analysis" rows="14" placeholder="# タイトル&#10;## 1. 見出し&#10;### カードの見出し&#10;- 箇条書き">${esc(r.analysis || '')}</textarea></label>
+  <button type="button" class="btn soft" data-act="copy-prompt">${ICON_COPY} ${r.memo || r.kind === 'match' ? 'AIへの依頼文をコピー（診断メモ入り）' : '書き方ルールをコピー'}</button>
+  <p class="note-s">コピーした文をClaudeなどに貼って分析を頼み、返ってきた文章をここに貼ると、表が図になるなど自動でデザインされます。</p>
+  </div>
+  <p class="err hide" id="err" role="alert"></p>
+  <button class="btn dark big" type="submit">保存してカードを見る</button>
+  </form>`;
+}
+
+/* --- match --- */
+function relHtml(r) {
+  const ms = (r.members || []).map(recById).filter(Boolean);
+  if (!ms.length) return '';
+  return `<div class="f">この相性での関係 <small>例：母、娘、上司、友人</small><div class="rels">${ms.map((m) => `<label class="rl">${avatar(m, 30)}<span>${esc(m.name || '?')}</span><input data-rel="${esc(m.id)}" value="${esc((r.roles && r.roles[m.id] != null) ? r.roles[m.id] : (m.role || ''))}" placeholder="関係"></label>`).join('')}</div></div>`;
+}
+function readRels() { const dr = route.draft; dr.roles = dr.roles || {}; document.querySelectorAll('[data-rel]').forEach((el) => { dr.roles[el.dataset.rel] = el.value.trim(); }); }
+function matchEditHtml() {
+  const r = route.draft, people = ST.recs.filter((x) => x.kind === 'person');
+  return `<form class="form" id="mf" novalidate>
+  <div><p class="lbl" style="margin:0">MATCH <span>相性</span></p><b>${r.createdAt ? '編集' : '相性を作る'}</b></div>
+  <div class="panel">
+   <label class="f">タイトル<input name="name" value="${esc(r.name || '')}" placeholder="家族3人の相性"></label>
+   <div class="f">メンバー（2〜4人）<div class="chips" role="group" aria-label="メンバー">${people.map((p) => `<button type="button" class="chip" data-mem="${esc(p.id)}" aria-pressed="${(r.members || []).includes(p.id)}">${avatar(p, 26)}${esc(fullName(p))}</button>`).join('') || '<span>先に「新しく診断する」で個人を2人以上追加してください</span>'}</div></div>
+   <div id="rels">${relHtml(r)}</div>
+   <details class="addp"${people.length < 2 ? ' open' : ''}><summary>＋ 新しい人を記入して追加</summary>
+    <div class="row2"><label class="f">名前 <small>必須</small><input id="nm_name" autocomplete="off"></label><label class="f">関係 <small>任意</small><input id="nm_role" placeholder="父"></label></div>
+    <label class="f">生年月日 <small>必須</small><input id="nm_bd" type="date" min="1900-01-01" max="2099-12-31"></label>
+    <div class="row2"><label class="f">出生時刻 <small>任意</small><input id="nm_bt" type="time"></label><label class="f">性別 <small>任意</small><select id="nm_sex">${opt([['女性', '女性'], ['男性', '男性'], ['その他', 'その他']])}</select></label></div>
+    <label class="f">出生地 <small>任意</small><input id="nm_place" list="placelist2" autocomplete="off" placeholder="例：東京都"></label><datalist id="placelist2">${PREF.map((x) => `<option value="${x[0]}">`).join('')}</datalist>
+    <div class="row2" style="grid-template-columns:3fr 2fr"><label class="f">MBTI <small>任意</small><select id="nm_mbti">${opt(Object.keys(MB).map((k) => [k, k + '（' + MB[k].split('：')[0] + '）']))}</select></label><label class="f">A / T<select id="nm_at">${opt([['A', 'A（自己主張型）'], ['T', 'T（激動型）']])}</select></label></div>
+    <label class="f">血液型 <small>任意</small><select id="nm_blood">${opt(Object.keys(BL).map((k) => [k, k + '型']))}</select></label>
+    <div class="row2"><label class="f">5アニマル 希望 <small>任意</small><select id="nm_a4">${opt(ANIMAL.map((z) => [z, z]))}</select></label><label class="f">5アニマル 隠れ <small>任意</small><select id="nm_a5">${opt(ANIMAL.map((z) => [z, z]))}</select></label></div>
+    <p class="note-s">本質・表面・意思決定は生年月日から自動計算します。兄弟構成やローマ字などは、あとで個人の「入力を編集」から足せます。</p>
+    <button type="button" class="btn soft" data-act="add-member">追加してメンバーに入れる</button>
+   </details>
+   <label class="f">補足（任意）<textarea name="note" rows="3" style="min-height:90px" placeholder="知りたいこと、関係性など">${esc(r.note || '')}</textarea></label>
+  </div>
+  <p class="err hide" id="err" role="alert"></p>
+  <button class="btn dark big" type="submit">保存して相性を見る</button>
+  </form>`;
+}
+
+/* --- record view --- */
+let tab = 'memo';
+function aiPanel(r) {
+  if (AI.busy && AI.rid === r.id) return `<div class="card key ai"><div class="ch"><span class="spin" aria-hidden="true"></span><h4>AIが分析しています… <span id="aiPart">${AI.part + 1} / ${AI.total}</span></h4><span class="tag" id="aiCount">${AI.text ? AI.text.length.toLocaleString() + '文字' : '考え中'}</span></div><div class="prog">${Array.from({ length: AI.total }, (_, i) => `<i class="${i < AI.part ? 'done' : i === AI.part ? 'now' : ''}"></i>`).join('')}</div><p class="note-s">${AI.total}回に分けて書き、1回ごとに保存します。1回1〜2分ほど。画面を開いたままにしてください（ほかのアプリに切り替えると止まりますが、終わった分は残り、続きから再開できます）。</p><pre id="aiLive" class="live">${esc(AI.text.slice(-900))}</pre><button class="btn" data-act="ai-stop">止める</button></div>`;
+  const err = AI.err && AI.rid === r.id ? `<p class="err">${esc(AI.err)}</p>` : '';
+  const can = !!SAMPLE && (r.kind === 'match' ? (r.members || []).length >= 2 : !!r.memo);
+  const total = aiPlan(r).parts.length, next = r.aiNext > 0 && r.analysis ? r.aiNext : 0;
+  if (next && can) return `<div class="card key"><div class="ch"><span class="dot" style="background:var(--rose)"></span><h4>分析はまだ途中です（${next} / ${total} 完了）</h4></div>${err}<div class="prog">${Array.from({ length: total }, (_, i) => `<i class="${i < next ? 'done' : ''}"></i>`).join('')}</div><button class="btn dark big" data-act="ai-resume">続きから分析する</button><details><summary>最初からやり直す・貼り付けで差し替える</summary><div class="row2" style="margin-top:8px"><button class="btn" data-act="ai-run">最初から</button><button class="btn" data-act="to-paste">貼り付け</button></div></details></div>`;
+  const open = r.analysis ? `<details class="card redo"${err ? ' open' : ''}><summary>AI分析を作り直す・差し替える</summary>` : `<div class="card key"><div class="ch"><span class="dot" style="background:var(--rose)"></span><h4>AIで診断する</h4></div>`;
+  return `${open}
+  ${err}
+  ${can ? `<p>${r.kind === 'match' ? 'メンバーの診断メモをまとめて、相性をAIが分析します。' : '診断結果をもとに、全項目をAIが分析してカードにします。'}${total}回に分けて書き、1回ごとに保存します（全体で3〜6分ほど）。</p><button class="btn dark big" data-act="ai-run">${r.analysis ? 'もう一度AIで分析する' : 'AIで分析する'}</button><p class="note-s">※ 分析はあなたのClaudeの利用枠を使います。初回は利用の許可を確認する画面が出ます。</p>` : (SAMPLE ? '<p class="note-s">AI分析には診断結果が必要です。「入力を編集」から生年月日などを入れてください。</p>' : '<p class="note-s">この表示ではAI分析を使えません。下の「分析文を貼り付け」で記録できます。</p>')}
+  <button class="btn" data-act="to-paste">${r.analysis ? '分析文を貼り付けて差し替える' : 'ほかのAIの分析文を貼り付ける'}</button>${r.analysis ? '</details>' : '</div>'}`;
+}
+function memoCards(r) { const d = r.f ? diagnose(r.f) : null; return d; }
+function viewHtml(r) {
+  const isM = r.kind === 'match', d = isM ? matchCards(r) : memoCards(r);
+  const p = parseMd(r.analysis);
+  const ms = isM ? (r.members || []).map(recById).filter(Boolean) : [];
+  if (!d && tab === 'memo') tab = 'ai';
+  const tabs = d ? `<div class="tabs" role="tablist"><button role="tab" data-tab="memo" aria-selected="${tab === 'memo'}">${isM ? 'かんたん相性' : '診断結果'}</button><button role="tab" data-tab="ai" aria-selected="${tab === 'ai'}">AI分析${r.analysis ? '' : '<i class="new">未</i>'}</button></div>` : '';
+  let body = '';
+  if (isM && d && tab === 'memo') {
+    body = d.cards.map((c, i) => cardHtml(c, i, false, false)).join('') + (r.analysis ? '' : `<button class="btn dark big" data-tab="ai">次へ：AIで詳しく分析する →</button>`);
+  } else if (!isM && d && tab === 'memo') {
+    body = (r.f && String(r.f.ask || '').trim() ? `<div class="card key"><div class="ch"><span class="dot" style="background:var(--rose)"></span><h4>占いたいこと</h4></div><p>${esc(r.f.ask).replace(/\n/g, '<br>')}</p></div>` : '') + d.cards.map((c, i) => cardHtml(c, i, false, false)).join('') + `<div class="card"><div class="ch"><span class="dot" style="background:var(--cream)"></span><h4>テキストで書き起こす</h4></div><p>診断結果を「まとめて診断メモ」の文章にしています。下の「メモをコピー」でほかのAIに貼ったり、メモに残したりできます。</p><details><summary>文章を見る</summary><pre class="memo">${esc(r.memo || d.txt)}</pre></details></div>` + (r.analysis ? '' : `<button class="btn dark big" data-tab="ai">次へ：AIで診断する →</button>`);
+  } else {
+    const stale = r.stale && r.analysis && !(AI.busy && AI.rid === r.id) ? `<div class="card key"><p class="arrow"><span>${isM ? 'メンバー' : '入力内容'}が変わりました。下の分析は変更前の内容です。</span></p>${SAMPLE ? '<button class="btn dark big" data-act="ai-run">新しい内容でAI分析し直す</button>' : ''}<button class="btn" data-act="to-paste">分析文を貼り付けて差し替える</button></div>` : '';
+    body = stale + (r.analysis ? docHtml(p, false) : '') + aiPanel(r);
+  }
+  const title = (d && tab === 'memo') ? (isM ? (r.name || '相性') : (r.name || '診断結果')) : (p.title || (isM ? (r.name || '相性') : '全項目分析'));
+  return `<div class="doc">
+  <div class="hero">${isM ? '<span class="av" style="background:var(--teal);width:52px;height:52px">' + ms.length + '人</span>' : avatar(r, 52)}<div style="flex:1"><p class="lbl" style="margin:0">${esc(fullName(r))}</p><h2>${inl(title)}</h2>${(d && tab === 'memo') ? '<p class="hsub">' + esc(d.sub) + '</p>' : (p.sub ? '<p class="hsub">' + inl(p.sub) + '</p>' : '')}</div></div>
+  ${ms.length ? `<div class="mem">${ms.map((m) => `<span>${avatar(m)}${esc(isM ? mName(r, m) : fullName(m))}</span>`).join('')}</div>` : ''}
+  ${tabs}
+  <div id="body" class="doc">${body}</div>
+  ${(tab === 'memo' && d) || r.analysis ? `<div class="row2" style="margin-top:10px"><button class="btn" data-act="copy-all">${ICON_COPY} ${tab === 'memo' && d && !isM ? 'メモをコピー' : '全文コピー'}</button><button class="btn dark" data-act="export"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> 書き出し</button></div>` : ''}
+  <button type="button" class="btn ghost" data-act="to-top" style="margin-top:6px">↑ いちばん上へ戻る</button>
+  <div class="panel" style="margin-top:12px"><p class="note-s">占いは自分や家族を型にはめるものではなく、違いをやさしく理解するための地図です。</p>
+  <button class="btn ghost" data-act="del">この${isM ? '相性' : '記録'}を削除</button>
+  <div id="delc" class="hide row2"><button class="btn" data-act="del-no">やめる</button><button class="btn dark" data-act="del-yes">削除する</button></div></div>
+  </div>`;
+}
+function tocInsert() {
+  let gs = [...document.querySelectorAll('#body .grp, #body .part')];
+  if (gs.length > 9) { const parts = gs.filter((g) => g.classList.contains('part')); if (parts.length >= 2) gs = parts; }
+  if (gs.length < 3) return;
+  const nav = document.createElement('nav'); nav.className = 'chips toc'; nav.setAttribute('aria-label', '目次');
+  gs.forEach((g) => { const a = document.createElement('a'); a.href = '#' + g.id; a.textContent = tocLabel({ text: g.querySelector('h3').textContent }); a.addEventListener('click', (e) => { e.preventDefault(); g.scrollIntoView({ behavior: 'smooth' }); }); nav.appendChild(a); });
+  $('#body').before(nav);
+}
+const analysisText = (r) => String(r.analysis || '').trim().replace(/^#{1,5}\s*/gm, '■ ').replace(/\*\*/g, '').replace(/^\|?\s*:?-{2,}.*$/gm, '').replace(/^\|\s*/gm, '').replace(/\s*\|\s*$/gm, '').replace(/\s*\|\s*/g, ' ／ ').replace(/\n{3,}/g, '\n\n');
+function memoText(r) { if (r.kind === 'match') { const m = matchCards(r); return m ? m.txt : ''; } return (r.f && diagnose(r.f) ? diagnose(r.f).txt : '') || r.memo || ''; }
+function textFor(r, range) {
+  const out = ['【' + fullName(r) + (r.kind === 'match' && r.members ? '：' + memberNames(r) : '') + '】'];
+  if (range !== 'ai' && memoText(r)) out.push(memoText(r));
+  if (range !== 'memo' && r.analysis) out.push((range === 'both' ? '【AI分析】\n' : '') + analysisText(r));
+  return out.join('\n\n');
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', async (e) => {
+  if (e.target.closest('#bar') && !e.target.closest('button')) { toTop(); return; }
+  if (e.target.closest('[data-act=to-top]')) { toTop(); return; }
+  const t = e.target.closest('button'); if (!t || t.closest('#sheet')) return;
+  const d = t.dataset;
+  if (d.fill) {
+    const src = recById(d.fill); if (!src || !src.f || route.v !== 'form') return;
+    route.draft.f = Object.assign({}, src.f, { ask: ($('#ask') && $('#ask').value) || route.draft.f.ask || '' });
+    route.draft.color = src.color || route.draft.color;
+    render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return toast((src.name || 'この人') + 'さんの内容を反映しました');
+  }
+  if (d.pick) { const i = SEL.ids.indexOf(d.pick); if (i >= 0) SEL.ids.splice(i, 1); else SEL.ids.push(d.pick); SEL.armed = false; return render(); }
+  if (d.open) { tab = 'memo'; AI.err = ''; return go({ v: 'view', id: d.open }); }
+  if (d.filter) { filter = d.filter; return render(); }
+  if (d.tab) { tab = d.tab; render(); return window.scrollTo(0, 0); }
+  if (d.copy !== undefined && CARDS[+d.copy]) return copyText(cardText(CARDS[+d.copy]), 'カード');
+  if (d.color) { route.draft.color = d.color; document.querySelectorAll('[data-color]').forEach((b) => b.setAttribute('aria-pressed', b === t)); return; }
+  if (d.mem) {
+    const m = route.draft.members = route.draft.members || []; const i = m.indexOf(d.mem);
+    if (i >= 0) m.splice(i, 1); else if (m.length < 4) m.push(d.mem); else return toast('相性は最大4人までです');
+    t.setAttribute('aria-pressed', m.includes(d.mem)); readRels(); const rl = $('#rels'); if (rl) rl.innerHTML = relHtml(route.draft); return;
+  }
+  const act = d.act; if (!act) return;
+  if (act === 'key-save') { try { localStorage.setItem('uranai-api-key', $('#apiKey').value.trim()); localStorage.setItem('uranai-model', $('#apiModel').value); } catch (e) {} SAMPLE = $('#apiKey').value.trim() ? await claude.use('sample') : null; toast('AIの設定を保存しました'); return render(); }
+  if (act === 'key-del') { try { localStorage.removeItem('uranai-api-key'); } catch (e) {} SAMPLE = null; toast('APIキーを消しました'); return render(); }
+  if (act === 'bk-save') { const data = JSON.stringify({ app: 'uranai', v: 1, at: new Date().toISOString(), recs: ST.recs }, null, 1); if (DL) { try { await DL.save({ filename: 'uranai-backup-' + today().replace(/\./g, '') + '.json', data: new Blob([data], { type: 'application/json' }) }); toast('バックアップを書き出しました'); } catch (e) { toast('保存がキャンセルされました'); } } else copyText(data, 'バックアップ'); return; }
+  if (act === 'sel-toggle') { SEL.on = !SEL.on; SEL.ids = []; SEL.armed = false; return render(); }
+  if (act === 'sel-all') { const vis = [...document.querySelectorAll('[data-pick]')].map((b) => b.dataset.pick); const all = vis.every((id) => SEL.ids.includes(id)); SEL.ids = all ? SEL.ids.filter((id) => !vis.includes(id)) : [...new Set(SEL.ids.concat(vis))]; SEL.armed = false; return render(); }
+  if (act === 'sel-del') {
+    if (!SEL.ids.length) return;
+    if (!SEL.armed) { SEL.armed = true; return render(); }
+    const ids = SEL.ids.slice(); let n = 0;
+    for (const id of ids) { try { await delRec(id); n++; } catch (e) {} }
+    for (const m of ST.recs.filter((x) => x.kind === 'match' && (x.members || []).some((id) => ids.includes(id)))) { m.members = m.members.filter((id) => !ids.includes(id)); try { await saveRec(m); } catch (e) {} }
+    Object.assign(SEL, { on: false, ids: [], armed: false }); toast(n + '件削除しました'); return render();
+  }
+  if (act === 'home') { SEL.on = false; SEL.ids = []; SEL.armed = false; return go({ v: 'home' }); }
+  if (act === 'new-diag') return go({ v: 'form', draft: { id: newId(), kind: 'person', color: COLORS[ST.recs.filter((r) => r.kind === 'person').length % 4], f: {} } });
+  if (act === 'new-paste') return go({ v: 'paste', draft: { id: newId(), kind: 'person', color: COLORS[ST.recs.filter((r) => r.kind === 'person').length % 4] } });
+  if (act === 'new-match') { if (ST.recs.filter((r) => r.kind === 'person').length < 2) return toast('先に個人を2人以上追加してください'); return go({ v: 'match-edit', draft: { id: newId(), kind: 'match', members: [] } }); }
+  if (act === 'add-member') {
+    const g = (id) => ($('#' + id) ? $('#' + id).value.trim() : '');
+    const dr = route.draft; dr.name = $('#mf [name=name]').value; dr.note = $('#mf [name=note]').value;
+    if (!parseYmd(g('nm_bd'))) return showErr('追加する人の生年月日を入れてください');
+    if ((dr.members || []).length >= 4) return showErr('相性は最大4人までです');
+    if (!g('nm_name')) return showErr('追加する人の名前を入れてください');
+    const f = { name: g('nm_name'), role: g('nm_role'), bd: g('nm_bd'), bt: g('nm_bt'), sex: g('nm_sex'), place: g('nm_place'), mbti: g('nm_mbti'), at: g('nm_at'), blood: g('nm_blood'), a4: g('nm_a4'), a5: g('nm_a5') };
+    f.zod = autoZod(f); f.eto = autoEto(f);
+    readRels();
+    const pr = { id: newId(), kind: 'person', color: COLORS[ST.recs.filter((x) => x.kind === 'person').length % 4], f, name: f.name || '名前なし', role: f.role, memo: diagnose(f).txt, createdAt: Date.now() };
+    try { await saveRec(pr); } catch (ex) { return showErr('追加できませんでした'); }
+    (dr.members = dr.members || []).push(pr.id); (dr.roles = dr.roles || {})[pr.id] = f.role; toast(pr.name + 'さんを追加しました'); return render();
+  }
+  if (act === 'clear-partner') { $('#name2').value = ''; $('#bd2').value = ''; route.draft.f.name2 = ''; route.draft.f.bd2 = ''; return toast('お相手の入力を消しました'); }
+  if (act === 'form-reset') { route.draft.f = {}; etoTouched = false; return render(); }
+  if (act === 'to-view') return go({ v: 'view', id: route.draft.id });
+  if (act === 'copy-prompt') { const r = route.draft; const ta = $('textarea[name=analysis]'); return copyText(r.kind === 'match' || r.memo ? fullPrompt(r) : RULES, r.memo || r.kind === 'match' ? 'AIへの依頼文' : '書き方ルール'); }
+  const r = recById(route.id); if (!r) return;
+  if (act === 'edit') { const dr = JSON.parse(JSON.stringify(r)); if (r.kind === 'match') return go({ v: 'match-edit', draft: dr }); dr.f = dr.f || { name: r.name || '', role: r.role || '' }; return go({ v: 'form', draft: dr }); }
+  if (act === 'to-paste') return go({ v: 'paste', draft: JSON.parse(JSON.stringify(r)) });
+  if (act === 'ai-run') return runAI(r, false);
+  if (act === 'ai-resume') return runAI(r, true);
+  if (act === 'ai-stop') { if (AI.ctl) AI.ctl.abort(); return; }
+  if (act === 'copy-memo') return copyText(memoText(r), '診断メモ');
+  if (act === 'copy-all') return copyText(tab === 'memo' ? textFor(r, 'memo') : textFor(r, r.analysis ? 'ai' : 'memo'), tab === 'memo' && r.kind === 'person' ? '診断メモ' : '全文');
+  if (act === 'export') return openSheet(r, tab === 'memo' ? 'memo' : (r.analysis ? 'ai' : 'memo'));
+  if (act === 'export-memo') return openSheet(r, 'memo');
+  if (act === 'del') { $('#delc').classList.remove('hide'); t.classList.add('hide'); return; }
+  if (act === 'del-no') { $('#delc').classList.add('hide'); $('[data-act=del]').classList.remove('hide'); return; }
+  if (act === 'del-yes') { try { await delRec(r.id); toast('削除しました'); } catch (err) { return toast('削除できませんでした'); } return go({ v: 'home' }); }
+});
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'q') { q = e.target.value; const pos = e.target.selectionStart; render(); const n = $('#q'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
+  if (e.target.id === 'eto') etoTouched = true;
+  if (e.target.id === 'bd' || e.target.id === 'bt') autofill();
+  const er = $('#err'); if (er) er.classList.add('hide');
+});
+document.addEventListener('change', async (e) => {
+  if (e.target.id === 'bkFile' && e.target.files[0]) {
+    try {
+      const j = JSON.parse(await e.target.files[0].text()); const list = Array.isArray(j) ? j : j.recs;
+      if (!Array.isArray(list)) throw 0;
+      let n = 0; for (const r of list) { if (!r || !r.id || !r.kind) continue; const cur = recById(r.id); if (cur && (cur.updatedAt || 0) > (r.updatedAt || 0)) continue; await saveRec(Object.assign({}, r)); n++; }
+      toast(n + '件を読み込みました'); render();
+    } catch (err) { toast('このファイルは読み込めませんでした'); }
+    e.target.value = ''; return;
+  } if (e.target.id === 'bd' || e.target.id === 'bt') autofill(); });
+const showErr = (m) => { const er = $('#err'); er.textContent = m; er.classList.remove('hide'); er.scrollIntoView({ block: 'center' }); };
+document.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const r = route.draft, id = e.target.id;
+  if (id === 'df') {
+    const f = readDiagForm();
+    if (!parseYmd(f.bd)) return showErr('生年月日を1900〜2099年の範囲で入力してください。');
+    const d = diagnose(f), old = recById(r.id);
+    if (old && old.analysis && old.f && old.memo && old.memo !== d.txt) r.stale = true;
+    r.name = f.name.trim() || r.name || '名前なし'; r.role = f.role.trim(); r.memo = d.txt;
+  } else if (id === 'pf') {
+    new FormData(e.target).forEach((v, k) => { r[k] = String(v); });
+    const p = parseMd(r.analysis); r.title = p.title || '';
+    if (!r.f && r.kind !== 'match') { if (!String(r.name || '').trim()) r.name = (p.title.match(/^(.{1,8}?)さん/) || [])[1] || ''; if (!r.name.trim()) return showErr('名前を入れてください'); }
+    if (r.analysis.trim()) { r.aiAt = Date.now(); r.stale = false; r.aiNext = 0; }
+  } else if (id === 'mf') {
+    new FormData(e.target).forEach((v, k) => { r[k] = String(v); });
+    readRels(); if ((r.members || []).length < 2) return showErr('メンバーを2人以上選んでください');
+    const old = recById(r.id); if (old && old.analysis && JSON.stringify(old.members || []) !== JSON.stringify(r.members)) r.stale = true;
+    if (!r.name.trim()) r.name = memberNames(r) + ' の相性';
+  } else return;
+  r.createdAt = r.createdAt || Date.now();
+  try { await saveRec(r); } catch (ex) { return showErr(ex && ex.code === 'quota_exceeded' ? '保存容量がいっぱいです。古い記録を削除してください' : '保存できませんでした。もう一度お試しください'); }
+  toast(id === 'df' ? '診断して保存しました' : '保存しました');
+  tab = id === 'pf' ? 'ai' : 'memo'; AI.err = '';
+  go({ v: 'view', id: r.id });
+});
+
+/* ---------- export ---------- */
+let ex = { range: 'memo', fmt: 'png', img: 'all' }, exRec = null, DL = null;
+function openSheet(r, range) { exRec = r; ex.range = range; drawSheet(); $('#sheet').classList.remove('hide'); }
+function closeSheet() { $('#sheet').classList.add('hide'); }
+function drawSheet() {
+  const r = exRec, hasMemo = r.kind === 'person' ? !!(r.f || r.memo) : !!matchCards(r), hasAi = !!r.analysis;
+  if (ex.range === 'memo' && !hasMemo) ex.range = 'ai';
+  if (ex.range !== 'memo' && !hasAi) ex.range = 'memo';
+  const ranges = [hasMemo && ['memo', r.kind === 'match' ? 'かんたん相性' : '診断結果'], hasAi && ['ai', 'AI分析'], hasMemo && hasAi && ['both', '両方']].filter(Boolean);
+  const fm = [['png', 'PNG', '画像で保存', '縦長の1枚。SNSやLINEで共有に', '#F6D3E0', !!DL], ['pdf', 'PDF', 'PDFで保存', 'A4・複数ページ。印刷や保存に', '#8FCBD3', !!DL], ['txt', 'TXT', 'テキスト', 'コピー、または .txt ファイルで保存', '#FFF2C2', true]];
+  if (!DL && ex.fmt !== 'txt') ex.fmt = 'txt';
+  $('#sheetBody').innerHTML = `<div class="top"><div style="flex:1"><b style="font-size:20px;font-weight:900;letter-spacing:.14em">EXPORT</b><p class="note-s">書き出し</p></div><button class="ib" data-sx="close" aria-label="閉じる"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2E3354" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  ${ranges.length > 1 ? `<p class="lbl">RANGE <span>範囲</span></p><div class="chips">${ranges.map((x) => `<button class="chip" data-sr="${x[0]}" aria-pressed="${ex.range === x[0]}">${x[1]}</button>`).join('')}</div>` : ''}
+  <p class="lbl">FORMAT <span>形式</span></p>
+  <div style="display:flex;flex-direction:column;gap:8px">${fm.filter((f) => f[5]).map((f) => `<button class="fmt" data-sf="${f[0]}" aria-pressed="${ex.fmt === f[0]}"><span class="ext" style="background:${f[4]}">${f[1]}</span><span style="flex:1"><b>${f[2]}</b><small>${f[3]}</small></span></button>`).join('')}</div>
+  ${ex.fmt === 'png' && ex.range !== 'memo' ? `<div class="chips">${[['all', '全部'], ['sum', '最初のまとめだけ']].map((x) => `<button class="chip" data-si="${x[0]}" aria-pressed="${ex.img === x[0]}">${x[1]}</button>`).join('')}</div>` : ''}
+  ${DL ? '' : '<p class="note-s">※ この表示ではファイルの保存ができないため、テキストのコピーのみ使えます。</p>'}
+  ${ex.fmt === 'txt' ? `<div class="row2"><button class="btn" data-sx="copy">${ICON_COPY} コピー</button>${DL ? '<button class="btn dark" data-sx="txt">.txt で保存</button>' : ''}</div>` : `<button class="btn dark big" data-sx="run">${ex.fmt === 'png' ? '画像を保存' : 'PDFを保存'}</button>`}`;
+}
+$('#sheet').addEventListener('click', async (e) => {
+  if (e.target.id === 'sheet') return closeSheet();
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.sr) { ex.range = b.dataset.sr; return drawSheet(); }
+  if (b.dataset.sf) { ex.fmt = b.dataset.sf; return drawSheet(); }
+  if (b.dataset.si) { ex.img = b.dataset.si; return drawSheet(); }
+  const sx = b.dataset.sx; if (!sx) return;
+  if (sx === 'close') return closeSheet();
+  const r = exRec, base = (r.name || 'uranai').replace(/[^\p{L}\p{N} _.-]/gu, '') + '_' + today().replace(/\./g, '');
+  if (sx === 'copy') { await copyText(textFor(r, ex.range), 'テキスト'); return closeSheet(); }
+  if (sx === 'txt') return save(base + '.txt', new Blob(['﻿' + textFor(r, ex.range)], { type: 'text/plain' }));
+  b.disabled = true; b.textContent = '作成中…';
+  try {
+    await loadLib('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+    const box = buildShot(r, ex.range, ex.fmt === 'png' && ex.img === 'sum');
+    await document.fonts.ready;
+    if (ex.fmt === 'png') { const cv = await window.html2canvas(box, { backgroundColor: '#FAEFF4', scale: 2, windowWidth: 600 }); box.innerHTML = ''; const blob = await new Promise((res) => cv.toBlob(res, 'image/png')); await save(base + '.png', blob); }
+    else { await loadLib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'); await savePdf(box, base); }
+  } catch (err) { toast('書き出しできませんでした'); }
+  drawSheet();
+});
+async function save(filename, data) {
+  try { await DL.save({ filename, data }); toast(filename + ' を保存しました'); closeSheet(); }
+  catch (e) { toast('保存がキャンセルされました'); }
+}
+const libs = {};
+function loadLib(src) { return libs[src] || (libs[src] = new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); })); }
+function buildShot(r, range, sumOnly) {
+  const keep = CARDS, kg = gid, isM = r.kind === 'match';
+  const d = isM ? matchCards(r) : (r.f ? diagnose(r.f) : null), p = parseMd(r.analysis);
+  let html = `<div class="hero">${isM ? '' : avatar(r, 52)}<div style="flex:1"><p class="lbl" style="margin:0">${esc(fullName(r))}${isM ? '：' + esc(memberNames(r)) : ''}</p><h2>${inl(range === 'memo' ? (r.name || '診断結果') : (p.title || r.name || ''))}</h2>${range === 'memo' && d ? '<p class="hsub">' + esc(d.sub) + '</p>' : (p.sub ? '<p class="hsub">' + inl(p.sub) + '</p>' : '')}</div></div>`;
+  if (range !== 'ai' && d) html += (range === 'both' ? '<div class="part"><small>DATA</small><h3>' + (isM ? 'かんたん相性' : '診断結果') + '</h3></div>' : '') + d.cards.map((c, i) => cardHtml(c, i, false, false)).join('');
+  if (range !== 'memo' && r.analysis) {
+    let blocks = p.blocks;
+    if (sumOnly) { const i = blocks.findIndex((b, k) => k > 0 && b.type !== 'card'); blocks = blocks.slice(0, i > 0 ? Math.max(i, 2) : 2); }
+    html += (range === 'both' ? '<div class="part"><small>AI</small><h3>AI分析</h3></div>' : '') + docHtml({ title: p.title, blocks }, false);
+  }
+  html += '<p class="note-s" style="text-align:center">URANAI 占いノート · ' + today() + '</p>';
+  CARDS = keep; gid = kg;
+  const box = $('#shot'); box.innerHTML = html; return box;
+}
+async function savePdf(box, base) {
+  const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+  const W = 190, M = 10, PH = 277, kids = [...box.children], pxW = box.clientWidth, mmPerPx = W / pxW;
+  let y = M;
+  for (const k of kids) {
+    const cv = await window.html2canvas(k, { backgroundColor: '#FAEFF4', scale: 2, windowWidth: 600 });
+    const hmm = cv.height / 2 * mmPerPx, wmm = k.clientWidth * mmPerPx, img = (c) => c.toDataURL('image/jpeg', 0.92);
+    if (hmm <= PH) { if (y + hmm > M + PH) { pdf.addPage(); y = M; } pdf.addImage(img(cv), 'JPEG', M, y, wmm, hmm); y += hmm + 4; }
+    else {
+      const pxPerMm = cv.height / hmm; let off = 0;
+      if (y > M) { pdf.addPage(); y = M; }
+      while (off < cv.height) {
+        const sh = Math.min(cv.height - off, Math.floor(PH * pxPerMm));
+        const c = document.createElement('canvas'); c.width = cv.width; c.height = sh;
+        c.getContext('2d').drawImage(cv, 0, off, cv.width, sh, 0, 0, cv.width, sh);
+        pdf.addImage(img(c), 'JPEG', M, y, wmm, sh / pxPerMm); off += sh; y += sh / pxPerMm + 4;
+        if (off < cv.height) { pdf.addPage(); y = M; }
+      }
+    }
+  }
+  box.innerHTML = '';
+  await save(base + '.pdf', pdf.output('blob'));
+}
+
+render();
+initStore();
+try { if (window.claude && claude.use) { claude.use('downloads').then((x) => { DL = x; }).catch(() => {}); claude.use('sample').then((x) => { SAMPLE = x; if (route.v === 'view') render(); }).catch(() => {}); } } catch (e) {}
+
+}
+</script>
+</body>
+</html>
